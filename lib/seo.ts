@@ -222,15 +222,16 @@ export const LOGO = byRegion({
 });
 
 /* ─── Mail routing ────────────────────────────────────────────────────
-   Contact form submissions are delivered to BOTH of the site's addresses:
-   the .com.au mailboxes on the AU site, the .nz mailboxes on the NZ site.
-   NZ enquiries are also tagged "[NZ]" in the subject line.
-   To change recipients, edit these lists (or override at runtime by
+   Contact form submissions from BOTH sites are delivered to the two
+   Australian mailboxes, so everything lands in one Outlook. The NZ site
+   still displays its .nz address; NZ enquiries are tagged "[NZ]" in the
+   subject line so they stand out.
+   To change recipients, edit this list (or override at runtime by
    passing `to` to sendMail()). */
-export const CONTACT_RECIPIENTS: readonly string[] = byRegion({
-  au: ["Raj@graceadvisory.com.au", "Info@graceadvisory.com.au"],
-  nz: ["raj@graceadvisory.nz", "info@graceadvisory.nz"],
-});
+export const CONTACT_RECIPIENTS = [
+  "Raj@graceadvisory.com.au",
+  "Info@graceadvisory.com.au",
+] as const;
 
 /** From-address used when MAIL_FROM env is not set. Defaults to a real
  *  monitored mailbox (info@) since that's what's actually provisioned;
