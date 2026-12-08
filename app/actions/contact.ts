@@ -2,6 +2,7 @@
 
 import { sendMail } from "@/lib/mailer";
 import { IS_NZ } from "@/lib/region";
+import { SITE } from "@/lib/seo";
 import { businessModelLabel, licenceStatusLabel, serviceLabel } from "@/lib/enquiry";
 
 /* ─── Types ──────────────────────────────────────────────────────────── */
@@ -54,7 +55,7 @@ export async function submitContact(
   }
 
   // Build the email
-  // NZ-site enquiries go to the same inbox, tagged so they stand out.
+  // NZ-site enquiries go to the .nz inboxes, tagged so they stand out.
   const who = business ? `${name} (${business})` : name;
   const emailSubject = `${IS_NZ ? "[NZ] " : ""}New enquiry — ${service} — ${who}`;
   const text = [
@@ -89,7 +90,7 @@ export async function submitContact(
     console.error("[contact] mail send failed", result);
     return {
       status: "error",
-      message: "Sorry — we couldn’t send your message. Please email us directly at info@graceadvisory.com.au or call 0468 454 831.",
+      message: `Sorry — we couldn’t send your message. Please email us directly at ${SITE.email} or call ${SITE.phone}.`,
     };
   }
 

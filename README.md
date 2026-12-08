@@ -88,8 +88,9 @@ To track another button, add `data-track="<event>"` and
 ## Contact form — email setup
 
 The contact form (`/contact`) is wired through a server action that sends to
-**Raj@graceadvisory.com.au** and **Info@graceadvisory.com.au** (configured in
-`lib/seo.ts`).
+**Raj@graceadvisory.com.au** and **Info@graceadvisory.com.au** on the AU site,
+and to **raj@graceadvisory.nz** and **info@graceadvisory.nz** on the NZ site
+(configured in `lib/seo.ts` → `CONTACT_RECIPIENTS`).
 
 Without env vars, the action runs in **dry-run mode**: submissions succeed in
 the UI but the message is only logged to the server console. To deliver real

@@ -2,7 +2,9 @@
 
 The contact form code is **already complete**: the form on `/contact` validates input,
 formats a branded email, and delivers it to `Raj@graceadvisory.com.au` and
-`Info@graceadvisory.com.au` (recipients are set in `lib/seo.ts` → `CONTACT_RECIPIENTS`).
+`Info@graceadvisory.com.au` (AU site) or `raj@graceadvisory.nz` and
+`info@graceadvisory.nz` (NZ site). Recipients are set in `lib/seo.ts` →
+`CONTACT_RECIPIENTS`.
 
 **Until email credentials are configured, it runs in "dry-run" mode** — the visitor
 sees a success message, but no email is sent (the payload is only logged on the

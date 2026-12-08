@@ -2,9 +2,10 @@ import { byRegion, LANG, REGION, SITE_URL } from "@/lib/region";
 import { CREDIT_BASE, CREDIT_SERVICES } from "@/lib/credit-licensing";
 
 /* ─── Contact details ──────────────────────────────────────────────────
-   The NZ site has its own Dunedin office address. It still uses the
-   Australian phone (shown in international format), email and ABN until
-   NZ equivalents are set up — update the `nz` block when they are. */
+   The NZ site has its own Dunedin office address and graceadvisory.nz
+   email. It still uses the Australian phone (shown in international
+   format) and ABN until NZ equivalents are set up — update the `nz` block
+   when they are. */
 const AU_SITE = {
   phone: "0468 454 831",
   phoneTel: "+61468454831",
@@ -30,7 +31,7 @@ const AU_SITE = {
 const NZ_SITE: typeof AU_SITE = {
   phone: "+61 468 454 831",
   phoneTel: "+61468454831",
-  email: "info@graceadvisory.com.au",
+  email: "info@graceadvisory.nz",
   address: {
     line1: "139 Moray Place",
     line2: "Dunedin 9016, New Zealand",
@@ -221,14 +222,15 @@ export const LOGO = byRegion({
 });
 
 /* ─── Mail routing ────────────────────────────────────────────────────
-   Contact form submissions are delivered to BOTH addresses — from either
-   site. NZ enquiries are tagged "[NZ]" in the subject line.
-   To change recipients, edit this list (or override at runtime by
+   Contact form submissions are delivered to BOTH of the site's addresses:
+   the .com.au mailboxes on the AU site, the .nz mailboxes on the NZ site.
+   NZ enquiries are also tagged "[NZ]" in the subject line.
+   To change recipients, edit these lists (or override at runtime by
    passing `to` to sendMail()). */
-export const CONTACT_RECIPIENTS = [
-  "Raj@graceadvisory.com.au",
-  "Info@graceadvisory.com.au",
-] as const;
+export const CONTACT_RECIPIENTS: readonly string[] = byRegion({
+  au: ["Raj@graceadvisory.com.au", "Info@graceadvisory.com.au"],
+  nz: ["raj@graceadvisory.nz", "info@graceadvisory.nz"],
+});
 
 /** From-address used when MAIL_FROM env is not set. Defaults to a real
  *  monitored mailbox (info@) since that's what's actually provisioned;
