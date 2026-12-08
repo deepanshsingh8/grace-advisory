@@ -55,7 +55,7 @@ export async function submitContact(
   }
 
   // Build the email
-  // NZ-site enquiries go to the .nz inboxes, tagged so they stand out.
+  // NZ-site enquiries go to the same (AU) inboxes, tagged so they stand out.
   const who = business ? `${name} (${business})` : name;
   const emailSubject = `${IS_NZ ? "[NZ] " : ""}New enquiry — ${service} — ${who}`;
   const text = [
