@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { CTABand } from "@/components/cta-band";
 import { PageBody } from "@/components/page-body";
+import { Gloss } from "@/components/gloss";
 import { PageHero } from "@/components/page-hero";
 import { SectorGrid } from "@/components/sector-grid";
-import { IMG } from "@/lib/imagery";
 import { onlyIn } from "@/lib/region-guard";
 
 export const metadata: Metadata = {
@@ -18,11 +18,9 @@ export default function AmlCtfPage() {
   return (
     <main>
       <PageHero
-        eyebrow="Pillar II"
+        note={<>Regulator: <Gloss term="AUSTRAC" /></>}
         title="AML/CTF Compliance."
         lede="Australia&rsquo;s AML/CTF regime is risk-based. We turn that principle into programs that work in practice — from AUSTRAC enrolment to independent review."
-        image={IMG.pillar_aml}
-        imageAlt="Signing a contract — the formality of compliance, made tractable."
       />
       <PageBody>
         <p>AUSTRAC administers the AML/CTF regime and serves as Australia&rsquo;s Financial Intelligence Unit (FIU).</p>

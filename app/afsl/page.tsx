@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { CTABand } from "@/components/cta-band";
 import { PageBody } from "@/components/page-body";
+import { Gloss } from "@/components/gloss";
 import { PageHero } from "@/components/page-hero";
-import { IMG } from "@/lib/imagery";
 import { onlyIn } from "@/lib/region-guard";
 
 export const metadata: Metadata = {
@@ -17,11 +17,9 @@ export default function AfslPage() {
   return (
     <main>
       <PageHero
-        eyebrow="Pillar I"
+        note={<>Regulator: <Gloss term="ASIC" /></>}
         title="AFSL Compliance."
         lede="For firms providing financial products and services in Australia — from application through to the responsible-manager framework, policies, monitoring and external review."
-        image={IMG.pillar_afsl}
-        imageAlt="Pen on document — the substance of an AFSL application."
       />
       <PageBody>
         <p>

@@ -1,139 +1,88 @@
 import Link from "next/link";
-import { ArrowRight, HexFilled, HexOutline } from "@/components/icons";
 import { SectionHead } from "@/components/section";
 import { TIERS, type Tier } from "@/lib/pricing";
 
 /**
- * Three-tier subscription cards for the pricing page.
- * Middle tier is featured (lifted, gold-tinted, "most chosen").
- * All cards share a hex corner mark + a hex bullet feature list.
+ * Retainer tiers, set as a three-column schedule rather than floating
+ * cards. The middle tier is marked with a navy rule and a label — not
+ * lifted, tinted or glowing.
  */
 export function PricingTiers() {
   return (
-    <section id="tiers" className="relative py-[clamp(56px,7vw,96px)] bg-warm-mesh scroll-mt-24">
-      <div
-        aria-hidden
-        className="absolute inset-0 pointer-events-none"
-        style={{
-          background:
-            "radial-gradient(900px 500px at 12% 0%, rgba(244,210,122,0.18), transparent 60%)," +
-            "radial-gradient(800px 600px at 90% 100%, rgba(30,42,86,0.06), transparent 60%)",
-        }}
-      />
-      <div className="relative mx-auto max-w-[1240px] px-5 sm:px-8 lg:px-12">
+    <section id="tiers" className="section-pad scroll-mt-24">
+      <div className="wrap">
         <SectionHead
-          eyebrow="Retainer Tiers"
-          title={<>Compliance, on retainer.</>}
-          lede="Three monthly subscriptions for ongoing compliance — matched to your regulatory load at every stage. Fees quoted on enquiry."
+          eyebrow="Retainers"
+          title="Compliance, on retainer"
+          lede="Three monthly subscriptions for ongoing compliance, matched to your regulatory load. Fees are quoted on enquiry."
         />
 
-        <div className="reveal grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-8 items-stretch">
-          {TIERS.map((tier) => (
-            <TierCard key={tier.id} tier={tier} />
+        <div className="grid border-t border-ink lg:grid-cols-3">
+          {TIERS.map((tier, i) => (
+            <TierColumn key={tier.id} tier={tier} first={i === 0} />
           ))}
         </div>
 
-        <p className="reveal mt-10 text-center font-sans text-[var(--color-ink-600)] text-[0.95rem]">
-          All retainers are 12-month engagements.
-          Need something bespoke? <Link href="/contact" className="text-[var(--color-navy-700)] border-b border-[var(--color-gold-500)] hover:text-[var(--color-gold-600)] transition-colors">Speak to a partner</Link>.
+        <p className="mt-10 mb-0 t-meta">
+          All retainers are 12-month engagements. Need something different?{" "}
+          <Link href="/contact" className="link">Talk to us</Link>.
         </p>
       </div>
     </section>
   );
 }
 
-/* ─── Single tier card ──────────────────────────────────────────────── */
-
-function TierCard({ tier }: { tier: Tier }) {
+function TierColumn({ tier, first }: { tier: Tier; first: boolean }) {
   const featured = !!tier.featured;
+  // "Tier II · Most chosen" → label shown separately.
+  const [, flag] = tier.eyebrow.split(" · ");
   return (
     <article
+      aria-labelledby={`tier-${tier.id}`}
       className={
-        "has-spotlight relative flex flex-col h-full transition-colors duration-300 " +
-        (featured
-          ? "bg-[var(--color-navy-900)] text-[var(--color-ivory-50)] lg:-translate-y-3 shadow-[0_24px_60px_-20px_rgba(20,27,60,0.3)] on-dark"
-          : "bg-[var(--color-ivory-50)] border border-[var(--color-line)] hover:border-[var(--color-gold-300)]")
+        "relative flex flex-col pt-7 pb-8 border-b border-rule lg:border-b-0 lg:px-8 " +
+        (first ? "lg:pl-0 " : "lg:border-l lg:border-rule ") +
+        (featured ? "lg:bg-paper-2" : "")
       }
     >
-      {/* Hex corner mark — gold for plain, brighter gold for featured */}
-      <div
-        aria-hidden
-        className="absolute -top-px -right-px w-16 h-16 pointer-events-none"
-        style={{
-          backgroundImage: featured
-            ? "url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'><path d='M12 2 L21 7 V17 L12 22 L3 17 V7 Z' stroke='%23F4D27A' stroke-width='1.4'/><path d='M12 8 L17 11 V14 L12 17 L7 14 V11 Z' fill='%23F4D27A' opacity='0.85'/></svg>\")"
-            : "url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'><path d='M12 2 L21 7 V17 L12 22 L3 17 V7 Z' stroke='%23E6B637' stroke-width='1.4'/><path d='M12 8 L17 11 V14 L12 17 L7 14 V11 Z' fill='%23E6B637' opacity='0.85'/></svg>\")",
-          backgroundRepeat: "no-repeat",
-          backgroundSize: "contain",
-          backgroundPosition: "center",
-        }}
-      />
-
-      {/* Top atmospheric tint for featured card */}
-      {featured && (
-        <div
-          aria-hidden
-          className="absolute inset-0 pointer-events-none"
-          style={{
-            background:
-              "radial-gradient(700px 300px at 80% 0%, rgba(230,182,55,0.20), transparent 60%)",
-          }}
-        />
-      )}
-
-      <div className="relative p-8 lg:p-10 flex flex-col h-full">
-        <span className={"eyebrow " + (featured ? "on-dark" : "")}>{tier.eyebrow}</span>
-        <h3
-          className="font-display font-medium leading-[1.05] tracking-[-0.012em] mt-4"
-          style={{ fontSize: "clamp(2rem, 3.4vw, 2.6rem)" }}
-        >
-          {tier.name}
-        </h3>
-        <p className={"mt-3 font-sans leading-[1.55] text-[1rem] " + (featured ? "text-[rgba(251,248,241,0.78)]" : "text-[var(--color-ink-700)]")}>
-          {tier.tagline}
-        </p>
-
-        {/* Engagement terms — fees are quoted on enquiry, not published */}
-        {tier.footnote && (
-          <div className={"mt-7 pt-6 border-t " + (featured ? "border-[rgba(255,255,255,0.15)]" : "border-[var(--color-line)]")}>
-            <p className={"text-xs font-sans tracking-[0.04em] m-0 " + (featured ? "text-[rgba(251,248,241,0.55)]" : "text-[var(--color-ink-600)]")}>
-              {tier.footnote}
-            </p>
-          </div>
-        )}
-
-        {/* Features */}
-        <ul className={"mt-7 pt-6 border-t space-y-3.5 list-none p-0 flex-1 " + (featured ? "border-[rgba(255,255,255,0.15)]" : "border-[var(--color-line)]")}>
-          {tier.features.map((f) => (
-            <li
-              key={f.label}
-              className={
-                "grid grid-cols-[18px_1fr] gap-3 items-start text-[0.95rem] leading-[1.5] " +
-                (f.included
-                  ? featured ? "text-[var(--color-ivory-50)]" : "text-[var(--color-ink-900)]"
-                  : featured ? "text-[rgba(250,250,246,0.6)]" : "text-[var(--color-ink-600)]")
-              }
-            >
-              {f.included ? (
-                <HexFilled className={"w-3 h-3 mt-1.5 shrink-0 " + (featured ? "text-[var(--color-gold-300)]" : "text-[var(--color-gold-500)]")} />
-              ) : (
-                <HexOutline className="w-3 h-3 mt-1.5 shrink-0 opacity-50" />
-              )}
-              <span className={f.included ? "" : "line-through"}>{f.label}</span>
-            </li>
-          ))}
-        </ul>
-
-        {/* CTA — full-card-width so all three tier buttons match exactly,
-            regardless of label length ("Talk to a partner" vs "Start a conversation"). */}
-        <Link
-          href="/contact"
-          className={"btn magnetic mt-8 w-full justify-center " + (featured ? "btn-primary" : "btn-outline")}
-        >
-          {tier.cta ?? "Start a conversation"}
-          <ArrowRight className="arrow" />
-        </Link>
+      {featured && <span aria-hidden className="absolute left-0 right-0 -top-px h-[3px] bg-navy" />}
+      <div className="flex items-baseline justify-between gap-4">
+        <h3 id={`tier-${tier.id}`} className="t-h2 m-0">{tier.name}</h3>
+        {flag && <span className="t-meta text-ink font-medium">{flag}</span>}
       </div>
+      <p className="mt-3 mb-0 text-ink-2 leading-[1.55]">{tier.tagline}</p>
+      {tier.footnote && <p className="t-meta mt-4 mb-0">{tier.footnote}</p>}
+
+      <ul className="list-none p-0 mt-6 mb-0 border-t border-rule flex-1">
+        {tier.features.map((f) => (
+          <li
+            key={f.label}
+            className={
+              "grid grid-cols-[1.25rem_1fr] gap-2 py-2.5 border-b border-rule-soft text-[0.9375rem] leading-[1.45] " +
+              (f.included ? "text-ink" : "text-ink-3")
+            }
+          >
+            {f.included ? (
+              <svg viewBox="0 0 16 16" aria-hidden className="mt-[3px] h-3.5 w-3.5 text-ink">
+                <path d="M3 8.5l3.2 3L13 4.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            ) : (
+              <span aria-hidden className="text-center">–</span>
+            )}
+            <span>
+              {f.label}
+              {!f.included && <span className="sr-only"> (not included)</span>}
+            </span>
+          </li>
+        ))}
+      </ul>
+
+      <Link
+        href="/contact?service=retainer#enquiry"
+        className={"btn mt-8 w-full " + (featured ? "btn-primary" : "btn-outline")}
+      >
+        {tier.cta ?? "Start a conversation"}
+      </Link>
     </article>
   );
 }

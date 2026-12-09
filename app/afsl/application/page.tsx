@@ -16,7 +16,6 @@ export default function AfslApplicationPage() {
   return (
     <main>
       <PageHero
-        eyebrow="AFSL Application"
         title="From scoping to grant — and beyond."
         lede="We support licensees through every step of the application — and stay alongside as post-grant obligations kick in."
       />
@@ -26,7 +25,7 @@ export default function AfslApplicationPage() {
           Australian Financial Services Licence (AFSL).
         </p>
 
-        <h2>1. The application process — how we can assist</h2>
+        <h2>The application process — how we can assist</h2>
         <ol>
           <li><strong>Selecting Responsible Manager candidates</strong> — evaluating RM candidates to ensure full coverage of authorisations under RG 105.</li>
           <li><strong>Preparing proof documents</strong> — Core Proofs (Business Description, People, Organisational Competency, Financial Statements) and Additional Proofs (compliance, risk management, conflicts of interest, dispute resolution).</li>
@@ -34,7 +33,7 @@ export default function AfslApplicationPage() {
           <li><strong>ASIC liaison</strong> — responding to information requests throughout the assessment process.</li>
         </ol>
 
-        <h2>2. Your AFSL has been granted. Now what?</h2>
+        <h2>Your AFSL has been granted. Now what?</h2>
         <ul>
           <li>Auditor appointment (within one month)</li>
           <li>AFCA membership (for retail client dealings)</li>

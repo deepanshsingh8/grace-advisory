@@ -33,7 +33,7 @@ export default function AclApplicationsPage() {
   return (
     <CreditServiceLayout
       service={SERVICE}
-      title={<>ACL applications<br />&amp; variations.</>}
+      title={<>ACL applications &amp; variations.</>}
       lede="From scoping your credit activities to responding to ASIC's questions — application support for new Australian Credit Licences and for licensees expanding what they do."
       faqs={FAQS}
     >
@@ -44,7 +44,7 @@ export default function AclApplicationsPage() {
         assembled from templates.
       </p>
 
-      <h2>1. Scoping your authorisations</h2>
+      <h2>Scoping your authorisations</h2>
       <p>
         We start by mapping your products, customers and distribution model to the credit
         activities the licence must cover. Depending on your business, that may include:
@@ -61,7 +61,7 @@ export default function AclApplicationsPage() {
         support them.
       </p>
 
-      <h2>2. Preparing the application</h2>
+      <h2>Preparing the application</h2>
       <ol>
         <li><strong>Responsible Managers</strong> — assessing candidates against ASIC&rsquo;s expectations in RG 206. See <Link href={`${CREDIT_BASE}/responsible-managers`}>Responsible Manager Advisory</Link>.</li>
         <li><strong>Fit and proper people</strong> — gathering the information ASIC needs about the people who manage and control the business — usually directors, partners, trustees and senior managers, and anyone who controls the applicant — including criminal history and bankruptcy checks.</li>
@@ -71,7 +71,7 @@ export default function AclApplicationsPage() {
         <li><strong>Dispute resolution and compensation</strong> — internal dispute resolution meeting RG 271, AFCA membership (ASIC will only issue the licence once you are a member), and compensation arrangements such as professional indemnity insurance (RG 210).</li>
       </ol>
 
-      <h2>3. Lodgement and ASIC liaison</h2>
+      <h2>Lodgement and ASIC liaison</h2>
       <p>
         Applications are made online with ASIC, followed by your supporting documents. We help you
         lodge and then manage ASIC&rsquo;s requests
@@ -81,7 +81,7 @@ export default function AclApplicationsPage() {
         causes of delay.
       </p>
 
-      <h2>4. Licence variations and expansion</h2>
+      <h2>Licence variations and expansion</h2>
       <p>
         Business models change. If you plan to offer a new product, add credit assistance to a
         lending business, start offering consumer leases or change how you distribute, you may need
@@ -90,7 +90,7 @@ export default function AclApplicationsPage() {
         Manager coverage and compliance arrangements, and prepare the variation application.
       </p>
 
-      <h2>5. After the licence is granted</h2>
+      <h2>After the licence is granted</h2>
       <p>
         Several obligations start on day one — from responsible lending and breach reporting to
         dispute resolution and record-keeping. We can stay alongside you through{" "}

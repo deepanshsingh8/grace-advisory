@@ -33,7 +33,7 @@ export default function ComplianceFrameworksPage() {
   return (
     <CreditServiceLayout
       service={SERVICE}
-      title={<>Credit compliance<br />frameworks.</>}
+      title={<>Credit compliance frameworks.</>}
       lede="Policies, controls and governance that meet the general conduct obligations — and that your team can actually follow."
       faqs={FAQS}
     >

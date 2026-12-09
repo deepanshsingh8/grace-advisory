@@ -179,7 +179,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
 
   return (
     <main>
-      <PageHero eyebrow={post.eyebrow} title={post.title} />
+      <PageHero meta={post.eyebrow} title={post.title} />
       <PageBody>{post.body}</PageBody>
       <CTABand />
     </main>

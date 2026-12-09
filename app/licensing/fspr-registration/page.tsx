@@ -16,7 +16,6 @@ export default function FsprRegistrationPage() {
   return (
     <main>
       <PageHero
-        eyebrow="FSPR Registration"
         title="The first step for most financial service providers."
         lede="Registration on the Financial Service Providers Register is a gateway obligation — and often a prerequisite for licensing, banking and AML/CFT."
       />

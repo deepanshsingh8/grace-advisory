@@ -2,21 +2,20 @@
 
 import { useId, useState } from "react";
 import { SectionHead } from "@/components/section";
-import { ChevronDownIcon } from "@/components/icons";
 
 export interface FAQItem { q: string; a: string }
 
 /**
- * Editorial FAQ accordion. Soft, slow disclosure — matches the rest of the
- * site's restraint. Only one open at a time keeps the layout calm.
+ * FAQ accordion on the document grid. One answer open at a time; collapsed
+ * answers are inert so keyboard focus skips them.
  * Pair with <FAQSchema> to publish the same questions as FAQPage JSON-LD.
  */
 export function FAQAccordion({
   faqs,
-  eyebrow = "Frequently asked",
-  title = <>The questions we<br/>are most often asked.</>,
+  eyebrow = "Questions",
+  title = <>Questions we&rsquo;re often asked</>,
   lede,
-  className = "bg-cream-mesh",
+  className = "",
 }: {
   faqs: readonly FAQItem[];
   eyebrow?: string;
@@ -28,61 +27,59 @@ export function FAQAccordion({
   const base = useId();
 
   return (
-    <section className={"relative py-[clamp(56px,7vw,96px)] " + className}>
-      <div className="relative mx-auto max-w-[1240px] px-5 sm:px-8 lg:px-12">
+    <section className={"section-pad border-t border-rule " + className}>
+      <div className="wrap">
         <SectionHead eyebrow={eyebrow} title={title} lede={lede} />
 
-        <div className="reveal max-w-[820px] mx-auto border-t border-[var(--color-line)]">
-          {faqs.map((faq, i) => {
-            const open = i === openIndex;
-            const id = `${base}-faq-${i}`;
-            const triggerId = `${base}-faq-trigger-${i}`;
-            return (
-              <div key={faq.q} className="border-b border-[var(--color-line)]">
-                <h3 className="m-0">
-                  <button
-                    type="button"
-                    id={triggerId}
-                    aria-expanded={open}
-                    aria-controls={id}
-                    onClick={() => setOpenIndex(open ? null : i)}
-                    className="w-full text-left py-6 lg:py-7 flex items-start justify-between gap-6 group focus:outline-none focus-visible:outline-2 focus-visible:outline-[var(--color-gold-500)] focus-visible:outline-offset-2"
-                  >
-                    <span className="font-display font-medium leading-[1.3] tracking-[-0.005em] text-[var(--color-navy-900)] flex-1"
-                          style={{ fontSize: "clamp(1.15rem, 1.5vw, 1.35rem)" }}>
-                      {faq.q}
-                    </span>
-                    <span
-                      className={
-                        "shrink-0 mt-1 w-9 h-9 inline-flex items-center justify-center border transition-colors duration-200 " +
-                        (open
-                          ? "bg-[var(--color-navy-900)] border-[var(--color-navy-900)] text-[var(--color-gold-300)]"
-                          : "bg-transparent border-[var(--color-line)] text-[var(--color-navy-700)] group-hover:border-[var(--color-gold-500)]")
-                      }
-                      aria-hidden
+        <div className="doc-grid">
+          <div aria-hidden className="hidden lg:block" />
+          <div className="max-w-[48rem] border-t border-ink">
+            {faqs.map((faq, i) => {
+              const open = i === openIndex;
+              const id = `${base}-faq-${i}`;
+              const triggerId = `${base}-faq-trigger-${i}`;
+              return (
+                <div key={faq.q} className="border-b border-rule">
+                  <h3 className="m-0">
+                    <button
+                      type="button"
+                      id={triggerId}
+                      aria-expanded={open}
+                      aria-controls={id}
+                      onClick={() => setOpenIndex(open ? null : i)}
+                      className="group w-full text-left py-5 flex items-start justify-between gap-6"
                     >
-                      <ChevronDownIcon className={"h-4 w-4 transition-transform duration-300 " + (open ? "rotate-180" : "")} />
-                    </span>
-                  </button>
-                </h3>
-                <div
-                  id={id}
-                  role="region"
-                  aria-labelledby={triggerId}
-                  className={
-                    "grid transition-[grid-template-rows] duration-300 ease-[cubic-bezier(.18,.7,.2,1)] " +
-                    (open ? "grid-rows-[1fr]" : "grid-rows-[0fr]")
-                  }
-                >
-                  <div className="overflow-hidden">
-                    <p className="pb-7 lg:pb-8 max-w-[640px] text-[var(--color-ink-700)] text-[1rem] leading-[1.7] m-0 font-sans">
-                      {faq.a}
-                    </p>
+                      <span className="font-serif font-normal text-[1.1875rem] sm:text-[1.3125rem] leading-[1.35] text-ink flex-1 group-hover:underline decoration-gold underline-offset-4">
+                        {faq.q}
+                      </span>
+                      <span aria-hidden className="relative mt-2 h-3.5 w-3.5 shrink-0 text-ink-2">
+                        <span className="absolute left-0 top-1/2 h-px w-full -translate-y-1/2 bg-current" />
+                        <span
+                          className={
+                            "absolute left-1/2 top-0 h-full w-px -translate-x-1/2 bg-current transition-transform duration-200 " +
+                            (open ? "scale-y-0" : "scale-y-100")
+                          }
+                        />
+                      </span>
+                    </button>
+                  </h3>
+                  <div
+                    id={id}
+                    role="region"
+                    aria-labelledby={triggerId}
+                    className={
+                      "grid transition-[grid-template-rows] duration-200 ease-[var(--ease-out-soft)] " +
+                      (open ? "grid-rows-[1fr]" : "grid-rows-[0fr]")
+                    }
+                  >
+                    <div className="overflow-hidden" inert={!open}>
+                      <p className="pb-6 pr-10 max-w-[44rem] text-ink-2 leading-[1.65] m-0">{faq.a}</p>
+                    </div>
                   </div>
                 </div>
-              </div>
-            );
-          })}
+              );
+            })}
+          </div>
         </div>
       </div>
     </section>

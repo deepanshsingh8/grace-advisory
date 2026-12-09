@@ -25,7 +25,7 @@ export const AU_CREDIT_POSTS = {
           day the licence is granted.
         </p>
 
-        <h2>1. Confirm you need a licence</h2>
+        <h2>Confirm you need a licence</h2>
         <p>
           The National Credit Act requires a licence to engage in &ldquo;credit activities&rdquo;.
           Broadly, these include:
@@ -44,7 +44,7 @@ export const AU_CREDIT_POSTS = {
           regime. Getting this question right first saves time and cost later.
         </p>
 
-        <h2>2. Choose your authorisations</h2>
+        <h2>Choose your authorisations</h2>
         <p>
           Your licence will authorise particular credit activities — for example as a credit
           provider, a credit service provider (credit assistance and intermediary activities), or
@@ -53,7 +53,7 @@ export const AU_CREDIT_POSTS = {
           support it, so applying for more than you need adds work without adding value.
         </p>
 
-        <h2>3. Appoint suitable Responsible Managers</h2>
+        <h2>Appoint suitable Responsible Managers</h2>
         <p>
           ASIC assesses your organisational competence largely through your Responsible Managers —
           the directors, secretaries or senior managers (or partners or trustees) who perform duties
@@ -63,7 +63,7 @@ export const AU_CREDIT_POSTS = {
           <Link href="/blog/responsible-manager-requirements-credit-licence">Responsible Manager requirements</Link>.
         </p>
 
-        <h2>4. Build your compliance arrangements</h2>
+        <h2>Build your compliance arrangements</h2>
         <p>
           ASIC will want to understand how you will meet the general conduct obligations once
           licensed. In practice that means having — or being ready to implement — arrangements
@@ -80,7 +80,7 @@ export const AU_CREDIT_POSTS = {
           <li>Adequate financial, technological and human resources</li>
         </ul>
 
-        <h2>5. Prepare the application</h2>
+        <h2>Prepare the application</h2>
         <p>
           Applications are made online with ASIC. Alongside the application itself, ASIC asks for
           information about the business and its people — including statements of personal
@@ -91,7 +91,7 @@ export const AU_CREDIT_POSTS = {
           same story.
         </p>
 
-        <h2>6. Respond to ASIC</h2>
+        <h2>Respond to ASIC</h2>
         <p>
           ASIC commonly asks applicants for further information during its assessment. Prompt,
           accurate responses keep the assessment moving. How long the process takes depends on the
@@ -99,7 +99,7 @@ export const AU_CREDIT_POSTS = {
           adviser can guarantee a timeframe or an outcome.
         </p>
 
-        <h2>7. Be ready for day one</h2>
+        <h2>Be ready for day one</h2>
         <p>
           Once the licence is granted, obligations apply immediately — from responsible lending and
           disclosure to breach reporting, dispute resolution and record-keeping. See{" "}

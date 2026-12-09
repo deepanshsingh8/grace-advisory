@@ -16,7 +16,6 @@ export default function NzPoliciesPage() {
   return (
     <main>
       <PageHero
-        eyebrow="Policies & Procedures"
         title="Manuals built for the way your business actually runs."
         lede="Licensed providers carry many compliance obligations. We draft policies that fit your operations — not boilerplate."
       />

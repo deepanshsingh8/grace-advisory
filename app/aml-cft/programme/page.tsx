@@ -16,7 +16,6 @@ export default function NzProgrammePage() {
   return (
     <main>
       <PageHero
-        eyebrow="AML/CFT Programme"
         title="Practical, flexible, fit for purpose."
         lede="We learn how your business actually operates, then tailor your risk assessment and AML/CFT programme around it — with a focus on practicality."
       />

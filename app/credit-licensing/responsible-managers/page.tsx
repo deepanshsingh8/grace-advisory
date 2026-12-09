@@ -33,7 +33,7 @@ export default function ResponsibleManagersPage() {
   return (
     <CreditServiceLayout
       service={SERVICE}
-      title={<>Responsible Manager<br />advisory.</>}
+      title={<>Responsible Manager advisory.</>}
       lede="ASIC looks to your Responsible Managers to judge whether your business has the competence its licence requires. We help you find, assess and evidence the right people for the credit activities you will engage in."
       faqs={FAQS}
     >

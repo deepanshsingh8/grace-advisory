@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { EB_Garamond, Lato } from "next/font/google";
+import { IBM_Plex_Sans, Source_Serif_4 } from "next/font/google";
 import Script from "next/script";
 import { Analytics } from "@vercel/analytics/next";
 import { siteSchema } from "@/lib/seo";
@@ -8,27 +8,29 @@ import "./globals.css";
 
 import { Nav } from "@/components/nav";
 import { Footer } from "@/components/footer";
-import { InteractiveLayer } from "@/components/interactive-layer";
-import { DoodleField } from "@/components/doodle-field";
 import { AnalyticsEvents } from "@/components/analytics-events";
 
-const ebGaramond = EB_Garamond({
+// Serif for headings and long-form reading (variable, with optical sizing:
+// large sizes get the tighter display cut automatically). Italic is kept for
+// Act titles in citations, as in legal writing.
+const sourceSerif = Source_Serif_4({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  axes: ["opsz"],
   style: ["normal", "italic"],
-  variable: "--font-eb-garamond",
+  variable: "--font-source-serif",
   display: "swap",
 });
 
-const lato = Lato({
+// Sans for interface, labels and short copy.
+const plexSans = IBM_Plex_Sans({
   subsets: ["latin"],
-  weight: ["300", "400", "700", "900"],
-  variable: "--font-lato",
+  weight: ["400", "500", "600"],
+  variable: "--font-plex",
   display: "swap",
 });
 
 export const viewport: Viewport = {
-  themeColor: "#0B1230",
+  themeColor: "#F7F5F0",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
@@ -183,28 +185,20 @@ export const metadata: Metadata = byRegion({ au: AU_METADATA, nz: NZ_METADATA })
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang={LANG[REGION]} className={`${ebGaramond.variable} ${lato.variable}`} suppressHydrationWarning>
-      <head>
-        {/* Runs before paint: gates the scroll-reveal hiding (html.js .reveal)
-            so content is only ever hidden when JS is actually running. */}
-        <script dangerouslySetInnerHTML={{ __html: `document.documentElement.classList.add("js")` }} />
-      </head>
+    <html lang={LANG[REGION]} className={`${sourceSerif.variable} ${plexSans.variable}`} suppressHydrationWarning>
       <body>
         {/* Skip-to-content for keyboard users — visible only on focus */}
         <a
           href="#main"
           className="sr-only focus-visible:not-sr-only focus-visible:fixed focus-visible:top-3 focus-visible:left-3 focus-visible:z-[100]
-                     focus-visible:px-4 focus-visible:py-2 focus-visible:bg-[var(--color-navy-900)] focus-visible:text-[var(--color-ivory-50)]
-                     focus-visible:font-sans focus-visible:font-bold focus-visible:text-sm focus-visible:tracking-[0.14em] focus-visible:uppercase
-                     focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--color-gold-500)] focus-visible:outline-offset-2"
+                     focus-visible:px-4 focus-visible:py-2 focus-visible:bg-navy focus-visible:text-paper
+                     focus-visible:font-sans focus-visible:font-medium focus-visible:text-sm"
         >
           Skip to content
         </a>
         <Nav />
         <div id="main" tabIndex={-1} className="outline-none">{children}</div>
         <Footer />
-        <InteractiveLayer />
-        <DoodleField />
         <AnalyticsEvents />
         <Analytics />
         <Script

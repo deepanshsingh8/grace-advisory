@@ -147,6 +147,6 @@ _legacy/            # Original HTML scaffold (archived)
 - **React 19** with `useActionState` / `useFormStatus`
 - **Tailwind CSS v4** with CSS-based `@theme` tokens (no JS config)
 - **TypeScript** strict mode
-- **next/font** for self-hosted EB Garamond + Lato (zero CLS)
+- **next/font** for self-hosted Source Serif 4 + IBM Plex Sans (zero CLS)
 - **next/image** with AVIF/WebP delivery
 - **Resend** + **Nodemailer** for transactional mail

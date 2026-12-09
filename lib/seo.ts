@@ -138,12 +138,21 @@ export const siteSchema = {
 /* ─── Navigation ───────────────────────────────────────────────────────
    Two service pillars per region, plus shared About / Engage menus. */
 interface NavItem { label: string; href: string }
-interface NavGroup { label: string; items: readonly NavItem[] }
+interface NavGroup {
+  label: string;
+  /** The practice's overview page. */
+  href: string;
+  /** Short subject + regulator line shown under the label in the Services menu. */
+  note: string;
+  items: readonly NavItem[];
+}
 
 /** PILLAR_3 is the AU-only Credit Licensing menu; the NZ site has two pillars. */
 const AU_PILLARS: { PILLAR_1: NavGroup; PILLAR_2: NavGroup; PILLAR_3: NavGroup | null } = {
   PILLAR_1: {
     label: "AFSL",
+    href: "/afsl",
+    note: "Financial services · ASIC",
     items: [
       { label: "AFSL Application", href: "/afsl/application" },
       { label: "Compliance Policies Drafting", href: "/afsl/compliance-policies" },
@@ -154,6 +163,8 @@ const AU_PILLARS: { PILLAR_1: NavGroup; PILLAR_2: NavGroup; PILLAR_3: NavGroup |
   },
   PILLAR_2: {
     label: "AML/CTF",
+    href: "/aml-ctf",
+    note: "Anti-money laundering · AUSTRAC",
     items: [
       { label: "AML/CTF Program", href: "/aml-ctf/program" },
       { label: "AUSTRAC Registration", href: "/aml-ctf/austrac-registration" },
@@ -163,16 +174,17 @@ const AU_PILLARS: { PILLAR_1: NavGroup; PILLAR_2: NavGroup; PILLAR_3: NavGroup |
   },
   PILLAR_3: {
     label: "Credit Licensing",
-    items: [
-      { label: "Credit Licensing Overview", href: CREDIT_BASE },
-      ...CREDIT_SERVICES.map((s) => ({ label: s.navLabel, href: s.href })),
-    ],
+    href: CREDIT_BASE,
+    note: "Consumer credit · ASIC",
+    items: CREDIT_SERVICES.map((s) => ({ label: s.navLabel, href: s.href })),
   },
 };
 
 const NZ_PILLARS: typeof AU_PILLARS = {
   PILLAR_1: {
     label: "Licensing",
+    href: "/licensing",
+    note: "Financial advice & markets · FMA",
     items: [
       { label: "FAP Licence Application", href: "/licensing/fap-licence" },
       { label: "FSPR Registration", href: "/licensing/fspr-registration" },
@@ -183,6 +195,8 @@ const NZ_PILLARS: typeof AU_PILLARS = {
   },
   PILLAR_2: {
     label: "AML/CFT",
+    href: "/aml-cft",
+    note: "Anti-money laundering · AML/CFT Act",
     items: [
       { label: "AML/CFT Programme", href: "/aml-cft/programme" },
       { label: "Remitters & VASPs", href: "/aml-cft/remittance-vasp" },
@@ -207,6 +221,22 @@ export const NAV = {
     { label: "Contact", href: "/contact" },
   ],
 } as const;
+
+/** The region's practice areas, in menu order (two on NZ, three on AU). */
+export const PRACTICES: readonly NavGroup[] = [NAV.PILLAR_1, NAV.PILLAR_2, NAV.PILLAR_3].filter(
+  (g): g is NavGroup => g !== null,
+);
+
+/** Page labels by path — used for breadcrumbs. */
+export const PAGE_LABELS: Readonly<Record<string, string>> = Object.fromEntries([
+  ...PRACTICES.flatMap((g) => [[g.href, g.label], ...g.items.map((i) => [i.href, i.label])]),
+  ...NAV.ABOUT.map((i) => [i.href, i.label]),
+  ["/services", "Services"],
+  ["/pricing", "Pricing"],
+  ["/blog", "Insights"],
+  ["/contact", "Contact"],
+  ["/life-insurance", "Life Insurance"],
+]);
 
 /** Logo file + alt text. The AU logo's tagline ends in "AFSL", so the NZ
  *  site uses a variant with that word removed. */

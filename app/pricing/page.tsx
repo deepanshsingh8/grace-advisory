@@ -50,8 +50,7 @@ export default function PricingPage() {
   return (
     <main>
       <PageHero
-        eyebrow="Pricing"
-        title={<>Fixed fees, by retainer<br/>and by project.</>}
+        title="Fixed fees, by retainer and by project."
         lede="No hourly bills. Three subscription tiers for ongoing work; fixed fees for one-off engagements — quoted on scope."
       />
       <PricingTiers />

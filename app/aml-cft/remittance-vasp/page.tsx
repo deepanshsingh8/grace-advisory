@@ -16,7 +16,6 @@ export default function RemittanceVaspPage() {
   return (
     <main>
       <PageHero
-        eyebrow="Remitters & VASPs"
         title="For remittance providers and virtual asset services."
         lede="An end-to-end set-up package — covering FSPR registration, your risk assessment and AML/CFT programme, goAML registration, training and banking-partner liaison."
       />

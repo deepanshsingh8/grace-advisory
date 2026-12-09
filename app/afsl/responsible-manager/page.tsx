@@ -16,7 +16,6 @@ export default function RmPage() {
   return (
     <main>
       <PageHero
-        eyebrow="Responsible Manager Nominations"
         title="RMs, Key Persons and AFSL variations."
         lede="We assist AFSL holders with the nomination and termination of Responsible Managers and Key Persons, and with variations to AFSL conditions."
       />

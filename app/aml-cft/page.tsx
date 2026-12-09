@@ -3,7 +3,6 @@ import { CTABand } from "@/components/cta-band";
 import { PageBody } from "@/components/page-body";
 import { PageHero } from "@/components/page-hero";
 import { SectorGrid } from "@/components/sector-grid";
-import { IMG } from "@/lib/imagery";
 import { onlyIn } from "@/lib/region-guard";
 
 export const metadata: Metadata = {
@@ -18,11 +17,9 @@ export default function AmlCftPage() {
   return (
     <main>
       <PageHero
-        eyebrow="Pillar II"
+        note={<>Under the AML/CFT Act 2009</>}
         title="AML/CFT Compliance."
         lede="New Zealand’s AML/CFT regime is risk-based. We turn that principle into programmes that work in practice — from risk assessment to independent audit."
-        image={IMG.pillar_aml}
-        imageAlt="Signing a contract — the formality of compliance, made tractable."
       />
       <PageBody>
         <p>

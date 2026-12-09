@@ -16,7 +16,6 @@ export default function IndependentAuditPage() {
   return (
     <main>
       <PageHero
-        eyebrow="Independent Audit"
         title="A periodic, independent health check."
         lede="Reporting entities must have their risk assessment and AML/CFT programme independently audited. We deliver the audit with the independence the Act requires."
       />

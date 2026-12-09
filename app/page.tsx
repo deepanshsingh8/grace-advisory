@@ -1,37 +1,29 @@
-import { Approach } from "@/components/approach";
 import { CTABand } from "@/components/cta-band";
 import { Hero } from "@/components/hero";
 import { Insights } from "@/components/insights";
-import { Marquee } from "@/components/marquee";
-import { Pillars } from "@/components/pillars";
+import { PracticeIndex } from "@/components/practice-index";
 import { Process } from "@/components/process";
-import { Results } from "@/components/results";
-import { TrustStrip } from "@/components/trust-strip";
+import { Record } from "@/components/record";
+import { Situations } from "@/components/situations";
 
 /**
- * Home page. Sections in narrative order:
- *   1. Hero            — the promise
- *   2. Marquee         — kinetic strip of practice areas
- *   3. TrustStrip      — the regulators we work in front of
- *   4. Pillars         — AFSL + AML/CTF (+ Credit Licensing on AU)    (No. I)
- *   5. Approach        — why Grace, principles and pull quote         (No. II)
- *   6. Results         — proof of practice                            (No. III)
- *   7. Process         — how an engagement actually runs              (No. IV)
- *   8. Insights        — latest from the practice                     (No. V)
- *   9. CTABand         — closing call-to-action
- *
- * Sector coverage lives on /aml-ctf.
+ * Home page, set as a short document:
+ *   Hero          — brand line, what we do, and the annotated excerpt of law
+ *   1 Situations  — "Where are you starting from?" (the main route in)
+ *   2 Practices   — every service, by regime and regulator
+ *   3 Process     — how an engagement runs, and what you receive (#approach)
+ *   4 Record      — track record and statement of intent
+ *   5 Insights    — recent articles
+ *   CTABand       — next step
  */
 export default function HomePage() {
   return (
     <main>
       <Hero />
-      <Marquee />
-      <TrustStrip />
-      <Pillars />
-      <Approach />
-      <Results />
+      <Situations />
+      <PracticeIndex />
       <Process />
+      <Record />
       <Insights limit={3} />
       <CTABand />
     </main>

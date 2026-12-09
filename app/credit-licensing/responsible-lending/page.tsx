@@ -33,7 +33,7 @@ export default function ResponsibleLendingPage() {
   return (
     <CreditServiceLayout
       service={SERVICE}
-      title={<>Responsible lending<br />&amp; consumer protection.</>}
+      title={<>Responsible lending &amp; consumer protection.</>}
       lede="Suitability assessments, hardship and consumer protections designed into your lending and broking processes — practical for staff, and evidenced for ASIC."
       faqs={FAQS}
     >

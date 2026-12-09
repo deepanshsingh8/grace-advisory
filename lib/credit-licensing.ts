@@ -100,8 +100,8 @@ export const CREDIT_LANDING = {
   h1: "Australian Credit Licence (ACL) Advisory & Compliance",
   lede:
     "From your first ASIC credit licence application to ongoing regulatory oversight, Grace Advisory helps lenders, brokers and credit businesses establish practical, proportionate compliance frameworks.",
-  primaryCta: "Book an ACL Consultation",
-  secondaryCta: "Discuss Your Licensing Requirements",
+  primaryCta: "Book an ACL consultation",
+  secondaryCta: "Discuss your licensing requirements",
 };
 
 export interface Audience { key: string; title: string; body: string }

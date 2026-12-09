@@ -16,7 +16,6 @@ export default function ProgramPage() {
   return (
     <main>
       <PageHero
-        eyebrow="AML/CTF Program"
         title="Practical, flexible, fit for purpose."
         lede="We learn how your business actually operates, then tailor your AML/CTF Program around it — with a focus on practicality."
       />

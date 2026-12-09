@@ -1,29 +1,20 @@
 import Image from "next/image";
 import Link from "next/link";
-import { LOGO, NAV, SITE } from "@/lib/seo";
+import { LOGO, NAV, PRACTICES, SITE } from "@/lib/seo";
+import { IS_NZ, SITE_URLS } from "@/lib/region";
 import { LinkedInIcon } from "@/components/icons";
 
+/** The one dark surface on the site: flat navy, no gradients. */
 export function Footer() {
+  const other = IS_NZ
+    ? { label: "Grace Advisory Australia", href: SITE_URLS.au }
+    : { label: "Grace Advisory New Zealand", href: SITE_URLS.nz };
+
   return (
-    <footer className="relative bg-[var(--color-navy-900)] text-[rgba(241,203,107,0.85)] overflow-hidden"
-            style={{ paddingBlock: "64px 28px", borderTop: "2px solid rgba(232,185,71,0.32)" }}>
-      <div
-        aria-hidden
-        className="absolute inset-0 pointer-events-none"
-        style={{
-          background:
-            "radial-gradient(800px 400px at 100% 0%, rgba(210,154,26,0.18), transparent 60%)",
-        }}
-      />
-      <div className="relative mx-auto max-w-[1240px] px-5 sm:px-8 lg:px-12">
-        <div
-          className={
-            "grid grid-cols-1 sm:grid-cols-2 gap-10 " +
-            (NAV.PILLAR_3
-              ? "md:grid-cols-3 xl:grid-cols-[1.2fr_1fr_1fr_1.15fr_0.9fr_1.1fr]"
-              : "md:grid-cols-[1.2fr_1fr_1fr_1fr_1fr]")
-          }
-        >
+    <footer className="on-dark bg-navy-deep text-[#C9CCD8]">
+      <div className="wrap pt-16 pb-8">
+        <div className="grid gap-12 lg:grid-cols-[1fr_2.4fr]">
+          {/* Identity + contact */}
           <div>
             <Link href="/" aria-label="Grace Advisory home" className="inline-flex">
               <Image
@@ -31,39 +22,57 @@ export function Footer() {
                 alt="Grace Advisory"
                 width={586}
                 height={206}
-                className="h-12 w-auto"
+                className="h-11 w-auto"
                 style={{ filter: "brightness(0) invert(1)" }}
               />
             </Link>
-            <p className="mt-5 max-w-[340px] font-sans text-[rgba(250,250,246,0.78)] text-[0.95rem] leading-[1.6] m-0">
-              Ethical conduct, clients&rsquo; interests first — in our words and actions.
-            </p>
-          </div>
-
-          <FootCol heading={NAV.PILLAR_1.label} items={NAV.PILLAR_1.items} />
-          <FootCol heading={NAV.PILLAR_2.label} items={NAV.PILLAR_2.items} />
-          {NAV.PILLAR_3 && <FootCol heading={NAV.PILLAR_3.label} items={NAV.PILLAR_3.items} />}
-          <FootCol heading="Engage" items={NAV.ENGAGE} />
-
-          <div>
-            <h4 className="font-sans font-bold text-[0.7rem] tracking-[0.22em] uppercase text-[var(--color-gold-300)] mb-4">Contact</h4>
-            <p className="m-0 mb-2.5">
-              <a href={`tel:${SITE.phoneTel}`}
-                 className="font-sans font-bold text-[var(--color-ivory-50)] tracking-[0.04em] hover:text-[var(--color-gold-300)] transition-colors">
+            <address className="not-italic mt-8 space-y-1.5 text-[0.9375rem] leading-relaxed">
+              <a href={`tel:${SITE.phoneTel}`} className="block text-paper hover:underline decoration-gold-300 underline-offset-4">
                 {SITE.phone}
               </a>
-            </p>
-            <p className="font-sans m-0 mb-2.5 text-[var(--color-ivory-50)]/85 text-[0.95rem]">
-              <a href={`mailto:${SITE.email}`} className="hover:text-[var(--color-gold-300)] transition-colors">{SITE.email}</a>
-            </p>
-            <p className="font-sans mt-3 m-0 text-[var(--color-ivory-50)]/75 text-[0.92rem] leading-[1.55]">{SITE.address.line1}<br/>{SITE.address.line2}</p>
+              <a href={`mailto:${SITE.email}`} className="block text-paper hover:underline decoration-gold-300 underline-offset-4">
+                {SITE.email}
+              </a>
+              <span className="block pt-2">
+                {SITE.address.line1}
+                <br />
+                {SITE.address.line2}
+              </span>
+            </address>
+          </div>
+
+          {/* Site index */}
+          <div
+            className={
+              "grid grid-cols-2 gap-x-8 gap-y-10 " +
+              (PRACTICES.length === 3 ? "md:grid-cols-4" : "md:grid-cols-3")
+            }
+          >
+            {PRACTICES.map((g) => (
+              <FootCol key={g.href} heading={g.label} headingHref={g.href} items={g.items} />
+            ))}
+            <FootCol
+              heading="Firm"
+              items={[...NAV.ABOUT, { label: "Pricing", href: "/pricing" }, ...NAV.ENGAGE.filter((i) => !i.href.startsWith("/pricing"))]}
+            />
           </div>
         </div>
 
-        <div className="mt-12 pt-6 border-t border-[rgba(232,185,71,0.18)] flex flex-wrap justify-between gap-4 font-sans text-[0.78rem] tracking-[0.06em] text-[rgba(250,250,246,0.78)]">
-          <span>© {new Date().getFullYear()} Grace Advisory · {SITE.businessIdLabel} {SITE.businessId}</span>
-          <div className="flex gap-3" aria-label="Social links">
-            <SocialLink href="https://www.linkedin.com/company/grace-advisory-au" label="LinkedIn"><LinkedInIcon className="w-3.5 h-3.5"/></SocialLink>
+        <div className="mt-14 pt-6 border-t border-white/15 flex flex-wrap items-center justify-between gap-x-8 gap-y-4 text-[0.875rem]">
+          <span>
+            © {new Date().getFullYear()} Grace Advisory · {SITE.businessIdLabel} {SITE.businessId}
+          </span>
+          <div className="flex items-center gap-6">
+            <a href={other.href} className="hover:text-paper underline decoration-white/30 underline-offset-4">
+              {other.label}
+            </a>
+            <a
+              href="https://www.linkedin.com/company/grace-advisory-au"
+              aria-label="Grace Advisory on LinkedIn"
+              className="inline-flex h-11 w-11 items-center justify-center border border-white/20 text-paper hover:bg-paper hover:text-navy-deep transition-colors"
+            >
+              <LinkedInIcon className="h-4 w-4" />
+            </a>
           </div>
         </div>
       </div>
@@ -71,30 +80,36 @@ export function Footer() {
   );
 }
 
-function FootCol({ heading, items }: { heading: string; items: readonly { label: string; href: string }[] }) {
-  // Headings can contain spaces ("Credit Licensing"), which an id reference can't.
+function FootCol({
+  heading,
+  headingHref,
+  items,
+}: {
+  heading: string;
+  headingHref?: string;
+  items: readonly { label: string; href: string }[];
+}) {
   const id = `foot-${heading.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
   return (
     <nav aria-labelledby={id}>
-      <h4 id={id} className="font-sans font-bold text-[0.7rem] tracking-[0.22em] uppercase text-[var(--color-gold-300)] mb-4">{heading}</h4>
+      <h2 id={id} className="font-serif text-[1.125rem] font-normal text-paper m-0 mb-4">
+        {headingHref ? (
+          <Link href={headingHref} className="hover:underline decoration-gold-300 underline-offset-4">
+            {heading}
+          </Link>
+        ) : (
+          heading
+        )}
+      </h2>
       <ul className="list-none p-0 m-0 space-y-2.5">
         {items.map((it) => (
           <li key={it.href}>
-            <Link href={it.href} className="font-sans text-[rgba(250,250,246,0.85)] text-[0.95rem] hover:text-[var(--color-gold-300)] transition-colors">
+            <Link href={it.href} className="text-[0.9375rem] leading-snug hover:text-paper transition-colors">
               {it.label}
             </Link>
           </li>
         ))}
       </ul>
     </nav>
-  );
-}
-
-function SocialLink({ href, label, children }: { href: string; label: string; children: React.ReactNode }) {
-  return (
-    <a href={href} aria-label={label}
-       className="w-11 h-11 inline-flex items-center justify-center border border-[rgba(232,185,71,0.25)] text-[rgba(250,250,246,0.8)] hover:border-[var(--color-gold-500)] hover:text-[var(--color-navy-900)] hover:bg-[var(--color-gold-500)] transition-colors">
-      {children}
-    </a>
   );
 }

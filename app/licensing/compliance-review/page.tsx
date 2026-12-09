@@ -16,7 +16,6 @@ export default function NzComplianceReviewPage() {
   return (
     <main>
       <PageHero
-        eyebrow="External Compliance Reviews"
         title="A periodic health check for your framework."
         lede="An independent perspective to identify and fix issues — particularly material or systemic ones — before they become breaches."
       />

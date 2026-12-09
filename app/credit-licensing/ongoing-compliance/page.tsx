@@ -33,7 +33,7 @@ export default function OngoingCompliancePage() {
   return (
     <CreditServiceLayout
       service={SERVICE}
-      title={<>Ongoing compliance<br />&amp; reviews.</>}
+      title={<>Ongoing compliance &amp; reviews.</>}
       lede="Monitoring, reporting and assurance for credit licensees — so obligations are met every day, not just on the day the licence is granted."
       faqs={FAQS}
     >

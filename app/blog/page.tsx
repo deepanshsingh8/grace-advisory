@@ -17,8 +17,8 @@ export default function BlogIndexPage() {
   return (
     <main>
       <PageHero
-        eyebrow="Insights"
         title="Notes from the practice."
+        lede="Plain-English notes on licensing, AML and the rules our clients work under."
       />
       <Insights />
       <CTABand />

@@ -1,19 +1,18 @@
 import type { NextConfig } from "next";
+import { PHASE_DEVELOPMENT_SERVER } from "next/constants";
 import { crossRegionRedirects } from "./lib/routes";
 
 // AU (default) or NZ — see lib/region.ts.
 const REGION = process.env.NEXT_PUBLIC_SITE_REGION === "nz" ? "nz" : "au";
 
-const nextConfig: NextConfig = {
+const baseConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   compress: true,
   images: {
     formats: ["image/avif", "image/webp"],
-    remotePatterns: [
-      // Stock placeholder photography. Swap for in-house photography when available.
-      { protocol: "https", hostname: "images.unsplash.com" },
-    ],
+    // No remote images: the redesign dropped stock photography. Add a
+    // remotePatterns entry here if in-house photography is hosted elsewhere.
   },
   // Static-friendly: every page is statically rendered unless it opts out.
   experimental: {
@@ -31,4 +30,11 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+export default function nextConfig(phase: string): NextConfig {
+  return {
+    ...baseConfig,
+    // The AU and NZ dev servers can run side by side (ports 3000 and 3001), so
+    // the NZ one gets its own build folder. Production builds always use .next.
+    distDir: phase === PHASE_DEVELOPMENT_SERVER && REGION === "nz" ? ".next-nz" : ".next",
+  };
+}

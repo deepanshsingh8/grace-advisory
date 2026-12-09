@@ -23,7 +23,6 @@ export default function ContactPage() {
   return (
     <main>
       <PageHero
-        eyebrow="Contact"
         title="Speak to a compliance specialist."
         lede={byRegion({
           au: "AFSL and credit licence applications, AML/CTF Programs, ongoing oversight — we’d be glad to hear from you.",

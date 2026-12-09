@@ -16,7 +16,6 @@ export default function IndependentReviewPage() {
   return (
     <main>
       <PageHero
-        eyebrow="Independent Review"
         title="A periodic, independent health check."
         lede="Reporting entities must have Part A independently reviewed regularly. We deliver the review with the independence the rules require."
       />

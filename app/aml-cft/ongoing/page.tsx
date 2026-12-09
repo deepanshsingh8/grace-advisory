@@ -16,7 +16,6 @@ export default function NzOngoingAmlPage() {
   return (
     <main>
       <PageHero
-        eyebrow="Ongoing AML/CFT Compliance"
         title="The programme is the start, not the end."
         lede="Implementing the programme is the start. Continuous compliance with its obligations is what keeps you on the right side of the rules."
       />

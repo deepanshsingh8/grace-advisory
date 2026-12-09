@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { CTABand } from "@/components/cta-band";
 import { PageHero } from "@/components/page-hero";
+import { DocSection } from "@/components/section";
+import { Schedule } from "@/components/schedule";
 import { ArrowRight } from "@/components/icons";
 import { byRegion } from "@/lib/region";
 
@@ -69,56 +71,33 @@ export default function OurPartnersPage() {
   return (
     <main>
       <PageHero
-        eyebrow="Our Partners"
-        title={<>Built on long-lasting<br/>relationships.</>}
+        title="Built on long-lasting relationships."
         lede="We collaborate with legal, accounting, audit and insurance professionals to deliver outcomes across the regulatory perimeter."
       />
 
-      <section className="bg-[var(--color-ivory-50)] section-pad">
-        <div className="mx-auto max-w-[1240px] px-5 sm:px-8 lg:px-12">
-          <div className="max-w-[640px] mb-12">
-            <span className="eyebrow">Strategic alliances</span>
-            <h2 className="font-display font-medium text-[var(--color-navy-900)] tracking-[-0.012em] mt-3"
-                style={{ fontSize: "clamp(1.7rem, 3vw, 2.4rem)", lineHeight: 1.12 }}>
-              A network of trusted advisers — assembled to support whatever your engagement needs.
-            </h2>
-          </div>
+      <DocSection
+        id="alliances"
+        n="1"
+        title="A network of trusted advisers — assembled to support whatever your engagement needs."
+      >
+        <Schedule items={ALLIANCES.map((a) => ({ meta: a.eyebrow, title: a.title, body: a.body }))} />
+      </DocSection>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-px bg-[var(--color-line)] border border-[var(--color-line)]">
-            {ALLIANCES.map((a) => (
-              <div key={a.title} className="bg-[var(--color-ivory-50)] p-7 sm:p-9 lg:p-10">
-                <span className="eyebrow no-rule">
-                  {a.eyebrow}
-                </span>
-                <h3 className="font-display font-medium text-[var(--color-navy-900)] mt-4 mb-3"
-                    style={{ fontSize: "clamp(1.25rem, 1.7vw, 1.5rem)", lineHeight: 1.2 }}>
-                  {a.title}
-                </h3>
-                <p className="font-sans text-[var(--color-ink-700)] text-[0.98rem] leading-[1.65] m-0">
-                  {a.body}
-                </p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Philosophy band */}
-      <section className="bg-[var(--color-ivory-100)] border-t border-[var(--color-line)] py-16 sm:py-20">
-        <div className="mx-auto max-w-[900px] px-5 sm:px-8 text-center">
-          <span className="eyebrow">How we partner</span>
-          <blockquote className="font-display font-medium text-[var(--color-navy-900)] mt-6 m-0 leading-[1.35] tracking-[-0.01em]"
-                      style={{ fontSize: "clamp(1.4rem, 2.2vw, 1.9rem)" }}>
-            <span className="text-[var(--color-gold-500)] mr-1">“</span>
-            We aim to foster long-lasting client relationships and partnerships
-            on the basis of mutual respect and trust.
-            <span className="text-[var(--color-gold-500)] ml-1">”</span>
-          </blockquote>
-          <div className="mt-8 flex justify-center">
-            <Link href="/contact" className="btn btn-primary magnetic">
-              Talk about a partnership
-              <ArrowRight className="arrow" />
-            </Link>
+      <section aria-labelledby="partner-heading" className="section-pad bg-paper-2 border-y border-rule">
+        <div className="wrap doc-grid">
+          <p className="t-num m-0 lg:pt-2">How we partner</p>
+          <div className="max-w-[44rem]">
+            <h2 id="partner-heading" className="sr-only">How we partner</h2>
+            <blockquote className="m-0 border-l-[3px] border-gold pl-6 font-serif text-[clamp(1.35rem,2.2vw,1.75rem)] leading-[1.4] text-ink">
+              &ldquo;We aim to foster long-lasting client relationships and partnerships
+              on the basis of mutual respect and trust.&rdquo;
+            </blockquote>
+            <div className="mt-8">
+              <Link href="/contact" className="btn btn-primary">
+                Talk about a partnership
+                <ArrowRight className="arrow" />
+              </Link>
+            </div>
           </div>
         </div>
       </section>

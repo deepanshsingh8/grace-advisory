@@ -16,7 +16,6 @@ export default function OngoingAmlPage() {
   return (
     <main>
       <PageHero
-        eyebrow="Ongoing AML/CTF Compliance"
         title="The program is the start, not the end."
         lede="Implementing the program is the start. Continuous compliance with its obligations is what keeps you on the right side of the rules."
       />

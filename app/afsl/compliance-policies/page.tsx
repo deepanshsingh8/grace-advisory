@@ -16,7 +16,6 @@ export default function PoliciesPage() {
   return (
     <main>
       <PageHero
-        eyebrow="AFSL Policies & Procedures"
         title="Manuals built for the way your business actually runs."
         lede="AFS licensees carry many compliance obligations. We draft policies that fit your operations — not boilerplate."
       />

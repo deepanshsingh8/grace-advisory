@@ -33,7 +33,7 @@ export default function RemediationPage() {
   return (
     <CreditServiceLayout
       service={SERVICE}
-      title={<>Remediation &amp;<br />regulatory engagement.</>}
+      title={<>Remediation &amp; regulatory engagement.</>}
       lede="When something has gone wrong — or ASIC is asking questions — we help you understand the issue, fix it properly and engage with the regulator with confidence."
       faqs={FAQS}
     >

@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { CTABand } from "@/components/cta-band";
 import { PageBody } from "@/components/page-body";
+import { Gloss } from "@/components/gloss";
 import { PageHero } from "@/components/page-hero";
-import { IMG } from "@/lib/imagery";
 import { onlyIn } from "@/lib/region-guard";
 
 export const metadata: Metadata = {
@@ -18,11 +18,9 @@ export default function LicensingPage() {
   return (
     <main>
       <PageHero
-        eyebrow="Pillar I"
+        note={<>Regulator: <Gloss term="FMA" /></>}
         title="Licensing & Registration."
         lede="For firms providing financial advice and market services in New Zealand — from FSPR registration and the licence application through to policies, monitoring and external review."
-        image={IMG.pillar_afsl}
-        imageAlt="Pen on document — the substance of a licence application."
       />
       <PageBody>
         <p>

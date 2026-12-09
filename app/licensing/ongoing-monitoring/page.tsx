@@ -16,7 +16,6 @@ export default function NzOngoingMonitoringPage() {
   return (
     <main>
       <PageHero
-        eyebrow="Ongoing Compliance"
         title="Replace or supplement your in-house function."
         lede="Comprehensive policies and procedures alone do not prevent breaches. Implementation and ongoing compliance are essential."
       />

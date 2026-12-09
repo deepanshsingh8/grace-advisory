@@ -16,7 +16,6 @@ export default function AustracPage() {
   return (
     <main>
       <PageHero
-        eyebrow="AUSTRAC Registration"
         title="For remittance providers and crypto exchanges."
         lede="An end-to-end registration package — covering the AML/CTF Program, application preparation, training and ongoing AUSTRAC liaison."
       />
