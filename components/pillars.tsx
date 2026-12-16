@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { CoverImage } from "@/components/craft";
 import Link from "next/link";
 import { ArrowRight, HexFilled } from "@/components/icons";
 import { SectionHead } from "@/components/section";
@@ -155,11 +155,11 @@ export function Pillars() {
 
 function Pillar(p: PillarProps & { className?: string; wideOnTablet?: boolean }) {
   return (
-    <article className={`${p.className ?? ""} has-spotlight relative bg-[var(--color-ivory-50)] border border-[var(--color-line)]
+    <article className={`${p.className ?? ""} has-spotlight tilt relative bg-[var(--color-ivory-50)] border border-[var(--color-line)]
                         hover:border-[var(--color-gold-300)] transition-[border-color] duration-200 group flex flex-col`}>
       {/* Image header */}
       <div className={"relative overflow-hidden bg-[var(--color-navy-900)] " + (p.wideOnTablet ? "aspect-[16/9] md:aspect-[21/7] xl:aspect-[16/9]" : "aspect-[16/9]")}>
-        <Image
+        <CoverImage
           src={p.image}
           alt={p.imageAlt}
           fill

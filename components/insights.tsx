@@ -1,19 +1,8 @@
-import Image from "next/image";
-import Link from "next/link";
-import { ArrowRight } from "@/components/icons";
+import { InsightCard, type Post } from "@/components/insight-card";
+import { InsightsBrowser } from "@/components/insights-browser";
 import { SectionHead } from "@/components/section";
 import { IMG } from "@/lib/imagery";
 import { byRegion } from "@/lib/region";
-
-interface Post {
-  cat: string;
-  date: string;
-  title: string;
-  excerpt: string;
-  href: string;
-  cover: string;
-  coverAlt: string;
-}
 
 /** Order is editorial: the first three appear on the home page. */
 const AU_POSTS: Post[] = [
@@ -132,62 +121,16 @@ export function Insights({ limit }: { limit?: number } = {}) {
           title={<>Notes on the regulation<br/>that shapes your business.</>}
         />
 
-        <div className="reveal grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
-          {posts.map((p) => (
-            <Link
-              href={p.href}
-              key={p.title}
-              className="has-spotlight group relative bg-[var(--color-ivory-50)] border border-[var(--color-line)]
-                         hover:border-[var(--color-gold-300)] transition-[border-color] duration-300
-                         flex flex-col"
-            >
-              {/* Cover */}
-              <div className="relative aspect-[16/10] overflow-hidden bg-[var(--color-navy-900)]">
-                <Image
-                  src={p.cover}
-                  alt={p.coverAlt}
-                  fill
-                  sizes="(min-width: 1024px) 380px, (min-width: 768px) 50vw, 100vw"
-                  className="object-cover transition-transform duration-[1200ms] ease-[cubic-bezier(.18,.7,.2,1)] group-hover:scale-[1.04]"
-                />
-                {/* Brand-tinted overlay so photos cohere with the navy/gold palette */}
-                <div
-                  aria-hidden
-                  className="absolute inset-0"
-                  style={{
-                    background:
-                      "linear-gradient(180deg, rgba(20,27,60,0.20) 0%, rgba(20,27,60,0.45) 100%)",
-                    mixBlendMode: "multiply",
-                  }}
-                />
-                {/* Top-left category chip */}
-                <div className="absolute top-4 left-4 inline-flex items-center gap-2 bg-[var(--color-ivory-50)]/95 backdrop-blur-sm px-3 py-1.5">
-                  <span className="w-1.5 h-1.5 bg-[var(--color-gold-500)] rotate-45" aria-hidden />
-                  <span className="font-sans font-bold text-[0.65rem] tracking-[0.18em] uppercase text-[var(--color-navy-900)]">{p.cat}</span>
-                </div>
-                {/* Bottom-right hex glyph */}
-                <svg viewBox="0 0 24 24" fill="none" className="absolute bottom-3 right-3 w-7 h-7 text-[var(--color-gold-300)] opacity-90"
-                     aria-hidden>
-                  <path d="M12 2 L21 7 V17 L12 22 L3 17 V7 Z" stroke="currentColor" strokeWidth="1.4"/>
-                </svg>
-              </div>
-
-              {/* Body */}
-              <div className="p-7 lg:p-8 flex flex-col gap-4 flex-1">
-                <div className="font-sans font-bold text-[0.7rem] tracking-[0.18em] uppercase text-[var(--color-ink-600)]">{p.date}</div>
-                <h3 className="font-display font-semibold leading-[1.2] tracking-[-0.005em] m-0"
-                    style={{ fontSize: "clamp(1.25rem, 1.6vw, 1.5rem)" }}>
-                  {p.title}
-                </h3>
-                <p className="text-[var(--color-ink-700)] text-[0.95rem] leading-[1.6] m-0 flex-1">{p.excerpt}</p>
-                <span className="btn-ghost mt-2 self-start group-hover:border-[var(--color-gold-500)]">
-                  Read article
-                  <ArrowRight className="w-3 h-3" />
-                </span>
-              </div>
-            </Link>
-          ))}
-        </div>
+        {limit ? (
+          <div className="reveal grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
+            {posts.map((p) => (
+              <InsightCard key={p.href} post={p} />
+            ))}
+          </div>
+        ) : (
+          // Full index (the Insights page): category filter + search.
+          <InsightsBrowser posts={posts} />
+        )}
       </div>
     </section>
   );

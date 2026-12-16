@@ -1,4 +1,8 @@
+"use client";
+
 import Link from "next/link";
+import { useState } from "react";
+import { SquashToggle } from "@/components/craft";
 import { ArrowRight, HexFilled, HexOutline } from "@/components/icons";
 import { SectionHead } from "@/components/section";
 import { TIERS, type Tier } from "@/lib/pricing";
@@ -9,6 +13,9 @@ import { TIERS, type Tier } from "@/lib/pricing";
  * All cards share a hex corner mark + a hex bullet feature list.
  */
 export function PricingTiers() {
+  // "Included only" folds away the struck-through lines so the three tiers
+  // can be compared on what each one actually delivers.
+  const [includedOnly, setIncludedOnly] = useState(false);
   return (
     <section id="tiers" className="relative py-[clamp(56px,7vw,96px)] bg-warm-mesh scroll-mt-24">
       <div
@@ -27,13 +34,17 @@ export function PricingTiers() {
           lede="Three monthly subscriptions for ongoing compliance — matched to your regulatory load at every stage. Fees quoted on enquiry."
         />
 
-        <div className="reveal grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-8 items-stretch">
+        <div suppressHydrationWarning className="reveal flex justify-end -mt-4 mb-6 lg:mb-9">
+          <SquashToggle label="Included items only" checked={includedOnly} onChange={setIncludedOnly} />
+        </div>
+
+        <div suppressHydrationWarning className="reveal grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-8 items-stretch">
           {TIERS.map((tier) => (
-            <TierCard key={tier.id} tier={tier} />
+            <TierCard key={tier.id} tier={tier} includedOnly={includedOnly} />
           ))}
         </div>
 
-        <p className="reveal mt-10 text-center font-sans text-[var(--color-ink-600)] text-[0.95rem]">
+        <p suppressHydrationWarning className="reveal mt-10 text-center font-sans text-[var(--color-ink-600)] text-[0.95rem]">
           All retainers are 12-month engagements.
           Need something bespoke? <Link href="/contact" className="text-[var(--color-navy-700)] border-b border-[var(--color-gold-500)] hover:text-[var(--color-gold-600)] transition-colors">Speak to a partner</Link>.
         </p>
@@ -44,12 +55,12 @@ export function PricingTiers() {
 
 /* ─── Single tier card ──────────────────────────────────────────────── */
 
-function TierCard({ tier }: { tier: Tier }) {
+function TierCard({ tier, includedOnly }: { tier: Tier; includedOnly: boolean }) {
   const featured = !!tier.featured;
   return (
     <article
       className={
-        "has-spotlight relative flex flex-col h-full transition-colors duration-300 " +
+        "has-spotlight tilt relative flex flex-col h-full transition-colors duration-300 " +
         (featured
           ? "bg-[var(--color-navy-900)] text-[var(--color-ivory-50)] lg:-translate-y-3 shadow-[0_24px_60px_-20px_rgba(20,27,60,0.3)] on-dark"
           : "bg-[var(--color-ivory-50)] border border-[var(--color-line)] hover:border-[var(--color-gold-300)]")
@@ -103,25 +114,39 @@ function TierCard({ tier }: { tier: Tier }) {
         )}
 
         {/* Features */}
-        <ul className={"mt-7 pt-6 border-t space-y-3.5 list-none p-0 flex-1 " + (featured ? "border-[rgba(255,255,255,0.15)]" : "border-[var(--color-line)]")}>
-          {tier.features.map((f) => (
-            <li
-              key={f.label}
-              className={
-                "grid grid-cols-[18px_1fr] gap-3 items-start text-[0.95rem] leading-[1.5] " +
-                (f.included
-                  ? featured ? "text-[var(--color-ivory-50)]" : "text-[var(--color-ink-900)]"
-                  : featured ? "text-[rgba(250,250,246,0.6)]" : "text-[var(--color-ink-600)]")
-              }
-            >
-              {f.included ? (
-                <HexFilled className={"w-3 h-3 mt-1.5 shrink-0 " + (featured ? "text-[var(--color-gold-300)]" : "text-[var(--color-gold-500)]")} />
-              ) : (
-                <HexOutline className="w-3 h-3 mt-1.5 shrink-0 opacity-50" />
-              )}
-              <span className={f.included ? "" : "line-through"}>{f.label}</span>
-            </li>
-          ))}
+        <ul className={"mt-7 pt-6 border-t list-none p-0 flex-1 " + (featured ? "border-[rgba(255,255,255,0.15)]" : "border-[var(--color-line)]")}>
+          {tier.features.map((f) => {
+            const hidden = includedOnly && !f.included;
+            return (
+              // Row collapses with the grid-rows trick so the fold is smooth.
+              <li
+                key={f.label}
+                aria-hidden={hidden || undefined}
+                className={
+                  "grid transition-[grid-template-rows,opacity] duration-[420ms] ease-[cubic-bezier(.18,.7,.2,1)] " +
+                  (hidden ? "grid-rows-[0fr] opacity-0" : "grid-rows-[1fr] opacity-100")
+                }
+              >
+                <div className="overflow-hidden">
+                  <div
+                    className={
+                      "grid grid-cols-[18px_1fr] gap-3 items-start pb-3.5 text-[0.95rem] leading-[1.5] " +
+                      (f.included
+                        ? featured ? "text-[var(--color-ivory-50)]" : "text-[var(--color-ink-900)]"
+                        : featured ? "text-[rgba(250,250,246,0.6)]" : "text-[var(--color-ink-600)]")
+                    }
+                  >
+                    {f.included ? (
+                      <HexFilled className={"w-3 h-3 mt-1.5 shrink-0 " + (featured ? "text-[var(--color-gold-300)]" : "text-[var(--color-gold-500)]")} />
+                    ) : (
+                      <HexOutline className="w-3 h-3 mt-1.5 shrink-0 opacity-50" />
+                    )}
+                    <span className={f.included ? "" : "line-through"}>{f.label}</span>
+                  </div>
+                </div>
+              </li>
+            );
+          })}
         </ul>
 
         {/* CTA — full-card-width so all three tier buttons match exactly,

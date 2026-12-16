@@ -3,12 +3,14 @@
 import { useId, useState } from "react";
 import { SectionHead } from "@/components/section";
 import { ChevronDownIcon } from "@/components/icons";
+import { SquashToggle } from "@/components/craft";
 
 export interface FAQItem { q: string; a: string }
 
 /**
  * Editorial FAQ accordion. Soft, slow disclosure — matches the rest of the
- * site's restraint. Only one open at a time keeps the layout calm.
+ * site's restraint. One answer open at a time keeps the layout calm; the
+ * "Show all answers" switch opens everything for readers who want to scan.
  * Pair with <FAQSchema> to publish the same questions as FAQPage JSON-LD.
  */
 export function FAQAccordion({
@@ -24,7 +26,18 @@ export function FAQAccordion({
   lede?: React.ReactNode;
   className?: string;
 }) {
-  const [openIndex, setOpenIndex] = useState<number | null>(0);
+  const [openSet, setOpenSet] = useState<ReadonlySet<number>>(() => new Set([0]));
+  // After "Show all answers" has been switched on, questions open and close
+  // independently; otherwise it is one at a time.
+  const [multi, setMulti] = useState(false);
+  const allOpen = faqs.length > 0 && openSet.size === faqs.length;
+  const toggleItem = (i: number) =>
+    setOpenSet((prev) => {
+      if (!multi) return prev.has(i) ? new Set() : new Set([i]);
+      const next = new Set(prev);
+      if (next.has(i)) next.delete(i); else next.add(i);
+      return next;
+    });
   const base = useId();
 
   return (
@@ -32,9 +45,19 @@ export function FAQAccordion({
       <div className="relative mx-auto max-w-[1240px] px-5 sm:px-8 lg:px-12">
         <SectionHead eyebrow={eyebrow} title={title} lede={lede} />
 
-        <div className="reveal max-w-[820px] mx-auto border-t border-[var(--color-line)]">
+        {faqs.length > 1 && (
+          <div suppressHydrationWarning className="reveal max-w-[820px] mx-auto flex justify-end mb-2">
+            <SquashToggle
+              label="Show all answers"
+              checked={allOpen}
+              onChange={(on) => { setMulti(on); setOpenSet(on ? new Set(faqs.map((_, i) => i)) : new Set()); }}
+            />
+          </div>
+        )}
+
+        <div suppressHydrationWarning className="reveal max-w-[820px] mx-auto border-t border-[var(--color-line)]">
           {faqs.map((faq, i) => {
-            const open = i === openIndex;
+            const open = openSet.has(i);
             const id = `${base}-faq-${i}`;
             const triggerId = `${base}-faq-trigger-${i}`;
             return (
@@ -45,7 +68,7 @@ export function FAQAccordion({
                     id={triggerId}
                     aria-expanded={open}
                     aria-controls={id}
-                    onClick={() => setOpenIndex(open ? null : i)}
+                    onClick={() => toggleItem(i)}
                     className="w-full text-left py-6 lg:py-7 flex items-start justify-between gap-6 group focus:outline-none focus-visible:outline-2 focus-visible:outline-[var(--color-gold-500)] focus-visible:outline-offset-2"
                   >
                     <span className="font-display font-medium leading-[1.3] tracking-[-0.005em] text-[var(--color-navy-900)] flex-1"

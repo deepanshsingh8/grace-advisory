@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { CoverImage } from "@/components/craft";
 
 interface PageHeroProps {
   eyebrow: string;
@@ -76,7 +76,7 @@ export function PageHero({ eyebrow, title, lede, image, imageAlt, actions }: Pag
           {image && (
             <figure className="relative">
               <div className="relative aspect-[5/6] sm:aspect-[4/3] lg:aspect-[5/6] overflow-hidden bg-[var(--color-navy-900)]">
-                <Image
+                <CoverImage
                   src={image}
                   alt={imageAlt ?? ""}
                   fill

@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { CoverImage } from "@/components/craft";
 import { SectionHead } from "@/components/section";
 import { IMG } from "@/lib/imagery";
 import { byRegion } from "@/lib/region";
@@ -41,7 +41,7 @@ export function Approach() {
           {/* Framed photograph with hex frame, gold rule and editorial caption */}
           <figure className="relative">
             <div className="relative aspect-[4/5] sm:aspect-[5/4] lg:aspect-[4/5] overflow-hidden bg-[var(--color-navy-900)]">
-              <Image
+              <CoverImage
                 src={IMG.approach_frame}
                 alt="A considered, deliberate workspace — the calibre of room where compliance work is done."
                 fill

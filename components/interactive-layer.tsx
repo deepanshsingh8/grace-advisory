@@ -8,7 +8,8 @@ import { useEffect } from "react";
  * Owns ALL pointer-driven effects:
  *   • Mouse parallax  → sets --mx, --my on :root (range -1..1)
  *   • Cursor spotlight on .has-spotlight cards → sets --cx, --cy locally
- *   • Magnetic CTAs   → translates .magnetic elements toward the cursor
+ *   • Magnetic CTAs   → springs .magnetic elements toward the cursor
+ *   • Velocity tilt   → leans .tilt cards with the cursor's speed + direction
  *   • Custom dot cursor (gold)
  *   • Scroll reveal observer (re-binds on route change)
  *
@@ -103,28 +104,109 @@ export function InteractiveLayer() {
     document.addEventListener("mousemove", onCardMove, { passive: true });
     cleanups.push(() => document.removeEventListener("mousemove", onCardMove));
 
-    /* ── Magnetic CTAs (delegated, so it survives client-side navigation) ── */
+    /* ── Magnetic CTAs (delegated, so it survives client-side navigation) ──
+       The button is pulled toward the cursor on a spring: it eases in, lags
+       slightly behind the pointer, and settles back when the cursor leaves
+       instead of snapping. */
     if (!isTouch) {
-      const strength = 14;
+      const strength = 12;
+      type Mag = { x: number; y: number; tx: number; ty: number };
+      const mags = new Map<HTMLElement, Mag>();
       let active: HTMLElement | null = null;
+      let mRaf: number | null = null;
+      const magTick = () => {
+        mags.forEach((m, el) => {
+          m.x += (m.tx - m.x) * 0.16;
+          m.y += (m.ty - m.y) * 0.16;
+          const settled = m.tx === 0 && m.ty === 0 && Math.abs(m.x) < 0.05 && Math.abs(m.y) < 0.05;
+          if (settled || !el.isConnected) {
+            el.style.transform = "";
+            mags.delete(el);
+          } else {
+            el.style.transform = `translate3d(${m.x.toFixed(2)}px, ${m.y.toFixed(2)}px, 0)`;
+          }
+        });
+        mRaf = mags.size ? requestAnimationFrame(magTick) : null;
+      };
+      const release = (el: HTMLElement) => {
+        const m = mags.get(el);
+        if (m) { m.tx = 0; m.ty = 0; }
+      };
       const onMagneticMove = (e: MouseEvent) => {
         const btn = (e.target as HTMLElement | null)?.closest<HTMLElement>(".magnetic") ?? null;
+        if (active && active !== btn) { release(active); active = null; }
         if (btn) {
-          if (active && active !== btn) active.style.transform = "";
           active = btn;
+          let m = mags.get(btn);
+          if (!m) { m = { x: 0, y: 0, tx: 0, ty: 0 }; mags.set(btn, m); }
           const r = btn.getBoundingClientRect();
-          const dx = (e.clientX - (r.left + r.width / 2)) / (r.width / 2);
-          const dy = (e.clientY - (r.top + r.height / 2)) / (r.height / 2);
-          btn.style.transform = `translate3d(${(dx * strength).toFixed(1)}px, ${(dy * strength).toFixed(1)}px, 0)`;
-        } else if (active) {
-          active.style.transform = "";
-          active = null;
+          // Measure from the button's resting centre, not its displaced one.
+          const dx = (e.clientX - (r.left - m.x + r.width / 2)) / (r.width / 2);
+          const dy = (e.clientY - (r.top - m.y + r.height / 2)) / (r.height / 2);
+          m.tx = Math.max(-1, Math.min(1, dx)) * strength;
+          m.ty = Math.max(-1, Math.min(1, dy)) * strength * 0.7;
         }
+        if (mags.size && mRaf == null) mRaf = requestAnimationFrame(magTick);
       };
+      const onMagneticLeave = () => { if (active) { release(active); active = null; } };
       document.addEventListener("mousemove", onMagneticMove, { passive: true });
+      document.documentElement.addEventListener("mouseleave", onMagneticLeave);
       cleanups.push(() => {
         document.removeEventListener("mousemove", onMagneticMove);
-        if (active) active.style.transform = "";
+        document.documentElement.removeEventListener("mouseleave", onMagneticLeave);
+        if (mRaf != null) cancelAnimationFrame(mRaf);
+        mags.forEach((_, el) => { el.style.transform = ""; });
+      });
+    }
+
+    /* ── Velocity tilt on .tilt cards ────────────────────────────────
+       Cards lean in the direction the cursor is travelling, by an amount
+       that depends on how fast it is moving, then spring back level. A slow
+       cursor barely moves them; a quick pass gives a visible lean. */
+    if (!isTouch) {
+      const MAX = 5;        // degrees
+      const GAIN = 3.2;     // degrees per (px/ms)
+      type Tilt = { rx: number; ry: number; trx: number; try_: number };
+      const tilts = new Map<HTMLElement, Tilt>();
+      let lastX = 0, lastY = 0, lastT = 0;
+      let tRaf: number | null = null;
+      const clamp = (v: number) => Math.max(-MAX, Math.min(MAX, v));
+      const tiltTick = () => {
+        tilts.forEach((t, el) => {
+          // Targets decay every frame, so the lean only lasts while moving.
+          t.trx *= 0.86;
+          t.try_ *= 0.86;
+          t.rx += (t.trx - t.rx) * 0.14;
+          t.ry += (t.try_ - t.ry) * 0.14;
+          const still = Math.abs(t.rx) < 0.02 && Math.abs(t.ry) < 0.02 && Math.abs(t.trx) < 0.02 && Math.abs(t.try_) < 0.02;
+          if (still || !el.isConnected) {
+            el.style.transform = "";
+            tilts.delete(el);
+          } else {
+            el.style.transform = `perspective(1100px) rotateX(${t.rx.toFixed(2)}deg) rotateY(${t.ry.toFixed(2)}deg)`;
+          }
+        });
+        tRaf = tilts.size ? requestAnimationFrame(tiltTick) : null;
+      };
+      const onTiltMove = (e: MouseEvent) => {
+        const now = e.timeStamp;
+        const dt = now - lastT;
+        const vx = dt > 0 && dt < 80 ? (e.clientX - lastX) / dt : 0;
+        const vy = dt > 0 && dt < 80 ? (e.clientY - lastY) / dt : 0;
+        lastX = e.clientX; lastY = e.clientY; lastT = now;
+        const card = (e.target as HTMLElement | null)?.closest<HTMLElement>(".tilt");
+        if (!card || (vx === 0 && vy === 0)) return;
+        let t = tilts.get(card);
+        if (!t) { t = { rx: 0, ry: 0, trx: 0, try_: 0 }; tilts.set(card, t); }
+        t.try_ = clamp(vx * GAIN);
+        t.trx = clamp(-vy * GAIN);
+        if (tRaf == null) tRaf = requestAnimationFrame(tiltTick);
+      };
+      document.addEventListener("mousemove", onTiltMove, { passive: true });
+      cleanups.push(() => {
+        document.removeEventListener("mousemove", onTiltMove);
+        if (tRaf != null) cancelAnimationFrame(tRaf);
+        tilts.forEach((_, el) => { el.style.transform = ""; });
       });
     }
 

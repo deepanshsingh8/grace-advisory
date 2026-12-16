@@ -107,7 +107,7 @@ export default function CreditLicensingPage() {
               <li key={s.href}>
                 <Link
                   href={s.href}
-                  className="has-spotlight group relative flex h-full flex-col bg-[var(--color-ivory-50)] border border-[var(--color-line)] p-7 sm:p-8 hover:border-[var(--color-gold-300)] transition-[border-color] duration-200"
+                  className="has-spotlight tilt group relative flex h-full flex-col bg-[var(--color-ivory-50)] border border-[var(--color-line)] p-7 sm:p-8 hover:border-[var(--color-gold-300)] transition-[border-color] duration-200"
                   data-track="service_card_click"
                   data-track-label={s.enquiryValue}
                 >
