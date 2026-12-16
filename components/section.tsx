@@ -16,6 +16,7 @@ export function SectionHead({
 }) {
   return (
     <div
+      suppressHydrationWarning
       className={
         "reveal grid gap-5 mb-9 md:mb-14 " +
         (lede ? "md:grid-cols-[1fr_1.4fr] md:items-end md:gap-14" : "")

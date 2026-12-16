@@ -71,6 +71,7 @@ export function HoldToConfirm({
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastStart = useRef(0);
   const startedArmed = useRef(false);
+  const armedAt = useRef(0);
 
   const clear = () => {
     if (timer.current) { clearTimeout(timer.current); timer.current = null; }
@@ -86,7 +87,9 @@ export function HoldToConfirm({
   const start = () => {
     const p = phaseRef.current;
     if (p !== "idle" && p !== "armed") return;
-    startedArmed.current = p === "armed";
+    // A second press only counts once the first has clearly ended, so an
+    // accidental double-click does not confirm.
+    startedArmed.current = p === "armed" && performance.now() - armedAt.current > 450;
     lastStart.current = performance.now();
     clear();
     setPhase("holding");
@@ -99,6 +102,7 @@ export function HoldToConfirm({
     clear();
     if (arm) {
       setPhase("armed");
+      if (!startedArmed.current) armedAt.current = performance.now();
       timer.current = setTimeout(() => setPhase("idle"), 3500);
     } else {
       setPhase("idle");

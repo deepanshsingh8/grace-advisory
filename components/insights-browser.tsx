@@ -31,7 +31,8 @@ export function InsightsBrowser({ posts }: { posts: readonly Post[] }) {
   );
 
   return (
-    <div className="reveal">
+    // The scroll-reveal observer may add `.in` before hydration — expected.
+    <div className="reveal" suppressHydrationWarning>
       <div className="flex flex-col-reverse gap-4 sm:flex-row sm:items-start sm:justify-between mb-8 lg:mb-10 pb-6 border-b border-[var(--color-line)]">
         <PillTabs tabs={tabs} value={cat} onChange={setCat} label="Filter articles by topic" />
         <div className="flex justify-end sm:w-[300px] sm:shrink-0">

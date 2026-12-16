@@ -34,17 +34,17 @@ export function PricingTiers() {
           lede="Three monthly subscriptions for ongoing compliance — matched to your regulatory load at every stage. Fees quoted on enquiry."
         />
 
-        <div className="reveal flex justify-end -mt-4 mb-6 lg:mb-9">
+        <div suppressHydrationWarning className="reveal flex justify-end -mt-4 mb-6 lg:mb-9">
           <SquashToggle label="Included items only" checked={includedOnly} onChange={setIncludedOnly} />
         </div>
 
-        <div className="reveal grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-8 items-stretch">
+        <div suppressHydrationWarning className="reveal grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-8 items-stretch">
           {TIERS.map((tier) => (
             <TierCard key={tier.id} tier={tier} includedOnly={includedOnly} />
           ))}
         </div>
 
-        <p className="reveal mt-10 text-center font-sans text-[var(--color-ink-600)] text-[0.95rem]">
+        <p suppressHydrationWarning className="reveal mt-10 text-center font-sans text-[var(--color-ink-600)] text-[0.95rem]">
           All retainers are 12-month engagements.
           Need something bespoke? <Link href="/contact" className="text-[var(--color-navy-700)] border-b border-[var(--color-gold-500)] hover:text-[var(--color-gold-600)] transition-colors">Speak to a partner</Link>.
         </p>

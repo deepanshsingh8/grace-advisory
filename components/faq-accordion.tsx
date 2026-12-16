@@ -46,7 +46,7 @@ export function FAQAccordion({
         <SectionHead eyebrow={eyebrow} title={title} lede={lede} />
 
         {faqs.length > 1 && (
-          <div className="reveal max-w-[820px] mx-auto flex justify-end mb-2">
+          <div suppressHydrationWarning className="reveal max-w-[820px] mx-auto flex justify-end mb-2">
             <SquashToggle
               label="Show all answers"
               checked={allOpen}
@@ -55,7 +55,7 @@ export function FAQAccordion({
           </div>
         )}
 
-        <div className="reveal max-w-[820px] mx-auto border-t border-[var(--color-line)]">
+        <div suppressHydrationWarning className="reveal max-w-[820px] mx-auto border-t border-[var(--color-line)]">
           {faqs.map((faq, i) => {
             const open = openSet.has(i);
             const id = `${base}-faq-${i}`;
