@@ -42,71 +42,90 @@ export function SquashToggle({
 }
 
 /* ─── Hold to confirm ────────────────────────────────────────────────────
-   The action only fires after the button is held for `duration` ms, with a
-   fill that tracks the hold. Works with mouse, touch and keyboard (hold
-   Space or Enter). A click from assistive technology — which cannot "hold" —
-   confirms straight away. */
+   The action fires after the button is held for `duration` ms, with a fill
+   that tracks the hold. Works with mouse, touch and keyboard (hold Space or
+   Enter). For people who cannot hold — screen-reader taps, voice control,
+   switch access — a short press arms the button and a second press within
+   a few seconds confirms; a bare click from assistive tech confirms at once. */
 
 export function HoldToConfirm({
   onConfirm,
   label,
+  armedLabel = "Press again to confirm",
   doneLabel = "Done",
   duration = 900,
   className = "",
 }: {
   onConfirm: () => void;
   label: string;
+  armedLabel?: string;
   doneLabel?: string;
   duration?: number;
   className?: string;
 }) {
-  const [phase, setPhase] = useState<"idle" | "holding" | "done">("idle");
+  type Phase = "idle" | "holding" | "armed" | "done";
+  const [phase, setPhaseState] = useState<Phase>("idle");
+  // Mirrored in a ref so event handlers always see the current phase.
+  const phaseRef = useRef<Phase>("idle");
+  const setPhase = (p: Phase) => { phaseRef.current = p; setPhaseState(p); };
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastStart = useRef(0);
+  const startedArmed = useRef(false);
 
   const clear = () => {
     if (timer.current) { clearTimeout(timer.current); timer.current = null; }
   };
   useEffect(() => clear, []);
 
-  const finish = useCallback(() => {
+  const finish = () => {
     clear();
     setPhase("done");
     onConfirm();
     timer.current = setTimeout(() => setPhase("idle"), 1400);
-  }, [onConfirm]);
-
+  };
   const start = () => {
-    if (phase !== "idle") return;
+    const p = phaseRef.current;
+    if (p !== "idle" && p !== "armed") return;
+    startedArmed.current = p === "armed";
     lastStart.current = performance.now();
-    setPhase("holding");
     clear();
+    setPhase("holding");
     timer.current = setTimeout(finish, duration);
   };
-  const cancel = () => {
-    if (phase !== "holding") return;
+  /** Released early: arm for a second press (or stand down on blur). */
+  const cancel = (arm: boolean) => {
+    if (phaseRef.current === "armed" && !arm) { clear(); setPhase("idle"); return; }
+    if (phaseRef.current !== "holding") return;
     clear();
-    setPhase("idle");
+    if (arm) {
+      setPhase("armed");
+      timer.current = setTimeout(() => setPhase("idle"), 3500);
+    } else {
+      setPhase("idle");
+    }
   };
 
   return (
     <button
       type="button"
-      className={"hold " + (phase === "holding" ? "is-holding " : phase === "done" ? "is-done " : "") + className}
+      className={"hold " + (phase === "idle" ? "" : `is-${phase} `) + className}
       style={{ ["--hold-ms" as string]: `${duration}ms` }}
       onPointerDown={(e) => { if (e.button === 0) start(); }}
-      onPointerUp={cancel}
-      onPointerLeave={cancel}
-      onPointerCancel={cancel}
+      onPointerUp={() => cancel(true)}
+      onPointerLeave={() => { if (phaseRef.current === "holding") cancel(false); }}
+      onPointerCancel={() => cancel(false)}
       onKeyDown={(e) => {
         if ((e.key === " " || e.key === "Enter") && !e.repeat) { e.preventDefault(); start(); }
       }}
-      onKeyUp={(e) => { if (e.key === " " || e.key === "Enter") cancel(); }}
-      onBlur={cancel}
+      onKeyUp={(e) => { if (e.key === " " || e.key === "Enter") cancel(true); }}
+      onBlur={() => cancel(false)}
       onContextMenu={(e) => e.preventDefault()}
       onClick={() => {
-        // No pointer/key press came first → synthesised by assistive tech.
-        if (phase === "idle" && performance.now() - lastStart.current > 1500) finish();
+        if (phaseRef.current === "done") return;
+        const second = startedArmed.current;
+        startedArmed.current = false;
+        // Second short press, or a click with no press before it (assistive tech).
+        if (second || performance.now() - lastStart.current > 1500) finish();
       }}
     >
       <span className="hold-fill" aria-hidden />
@@ -120,7 +139,7 @@ export function HoldToConfirm({
           </>
         )}
       </svg>
-      <span aria-live="polite">{phase === "done" ? doneLabel : label}</span>
+      <span aria-live="polite">{phase === "done" ? doneLabel : phase === "armed" ? armedLabel : label}</span>
     </button>
   );
 }
@@ -129,7 +148,8 @@ export function HoldToConfirm({
    A shimmer placeholder sits under the photo; when the photo arrives it
    sharpens and fades in while the skeleton fades out. The image is only
    hidden once we know (after mount) that it has not loaded yet, so without
-   JavaScript — or with a cached image — it simply shows. */
+   JavaScript — or with a cached image — it simply shows. Priority (above the
+   fold) images skip the effect so the first paint is never delayed. */
 
 export function CoverImage({ className = "", alt, ...props }: ImageProps) {
   const ref = useRef<HTMLImageElement>(null);
@@ -137,7 +157,8 @@ export function CoverImage({ className = "", alt, ...props }: ImageProps) {
 
   useLayoutEffect(() => {
     const img = ref.current;
-    if (img && !img.complete) setState("loading");
+    if (img && !img.complete && !props.priority) setState("loading");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return (
@@ -194,7 +215,7 @@ export function PillTabs({
   }, [measure]);
 
   return (
-    <div ref={wrapRef} role="group" aria-label={label} className="pill-tabs">
+    <div ref={wrapRef} role="group" aria-label={label} className="pill-tabs" data-ready={box ? "" : undefined}>
       <span
         aria-hidden
         className="pill-tabs-indicator"
@@ -254,8 +275,11 @@ export function SearchExpand({
         className="search-expand-btn"
         aria-label={label}
         aria-expanded={expanded}
+        // Keep focus where it is on press, so the field's blur handler does
+        // not close it just before this click re-opens it (Safari, Firefox).
+        onMouseDown={(e) => e.preventDefault()}
         onClick={() => {
-          if (expanded && value === "") { setOpen(false); return; }
+          if (expanded && value === "") { setOpen(false); inputRef.current?.blur(); return; }
           setOpen(true);
           inputRef.current?.focus();
         }}

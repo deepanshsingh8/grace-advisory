@@ -31,9 +31,19 @@ export function ContactSection() {
   const clearForm = () => {
     formRef.current?.reset();
     setService("");
-    // Leave the button up briefly so its "Cleared" confirmation is seen.
-    setTimeout(() => setDirty(false), 1200);
-    document.getElementById("field-name")?.focus();
+    // Leave the button up briefly so its "Cleared" confirmation is seen (and
+    // so focus does not move while the key is still held down). Then, if the
+    // visitor has not started typing again, retire it and hand focus back
+    // to the first field.
+    setTimeout(() => {
+      const form = formRef.current;
+      if (!form) return;
+      const empty = FIELD_ORDER.every((n) => !(form.elements.namedItem(n) as HTMLInputElement | null)?.value);
+      if (!empty) return;
+      const onButton = document.activeElement?.classList.contains("hold");
+      setDirty(false);
+      if (onButton) document.getElementById("field-name")?.focus();
+    }, 1200);
   };
 
   // Pre-select the service from ?service=… (links from service pages).

@@ -5,8 +5,8 @@
  */
 export default function Loading() {
   return (
-    <main role="status" aria-live="polite" aria-busy="true">
-      <span className="sr-only">Loading the requested page.</span>
+    <main>
+      <p role="status" className="sr-only">Loading the requested page.</p>
 
       {/* Hero banner */}
       <div aria-hidden className="relative overflow-hidden bg-navy-banner banner-rule-top">

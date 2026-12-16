@@ -341,15 +341,21 @@ function MobileSheet({
   useLayoutEffect(() => {
     const panel = panelRef.current;
     if (!origin || !panel) return;
-    const r = panel.getBoundingClientRect();
-    const ox = origin.x - r.left;
-    const oy = origin.y - r.top;
-    const radius = Math.hypot(Math.max(ox, r.width - ox), Math.max(oy, r.height - oy));
-    setClip({
-      ["--ox" as string]: `${ox.toFixed(1)}px`,
-      ["--oy" as string]: `${oy.toFixed(1)}px`,
-      ["--or" as string]: `${Math.ceil(radius) + 8}px`,
-    });
+    const measure = () => {
+      const r = panel.getBoundingClientRect();
+      const ox = origin.x - r.left;
+      const oy = origin.y - r.top;
+      const radius = Math.hypot(Math.max(ox, r.width - ox), Math.max(oy, r.height - oy));
+      setClip({
+        ["--ox" as string]: `${ox.toFixed(1)}px`,
+        ["--oy" as string]: `${oy.toFixed(1)}px`,
+        ["--or" as string]: `${Math.ceil(radius) + 8}px`,
+      });
+    };
+    measure();
+    // Re-measure on rotate/resize so an open sheet is never left clipped.
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
   }, [origin]);
 
   // ESC to close, Tab focus-trap, focus-in on open, restore focus on close.

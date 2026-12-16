@@ -27,16 +27,16 @@ export function FAQAccordion({
   className?: string;
 }) {
   const [openSet, setOpenSet] = useState<ReadonlySet<number>>(() => new Set([0]));
+  // After "Show all answers" has been switched on, questions open and close
+  // independently; otherwise it is one at a time.
+  const [multi, setMulti] = useState(false);
   const allOpen = faqs.length > 0 && openSet.size === faqs.length;
   const toggleItem = (i: number) =>
     setOpenSet((prev) => {
-      if (prev.has(i)) {
-        const next = new Set(prev);
-        next.delete(i);
-        return next;
-      }
-      // With everything open, keep it that way; otherwise one at a time.
-      return prev.size === faqs.length ? prev : new Set([i]);
+      if (!multi) return prev.has(i) ? new Set() : new Set([i]);
+      const next = new Set(prev);
+      if (next.has(i)) next.delete(i); else next.add(i);
+      return next;
     });
   const base = useId();
 
@@ -50,7 +50,7 @@ export function FAQAccordion({
             <SquashToggle
               label="Show all answers"
               checked={allOpen}
-              onChange={(on) => setOpenSet(on ? new Set(faqs.map((_, i) => i)) : new Set())}
+              onChange={(on) => { setMulti(on); setOpenSet(on ? new Set(faqs.map((_, i) => i)) : new Set()); }}
             />
           </div>
         )}
