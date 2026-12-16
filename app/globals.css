@@ -429,6 +429,222 @@ html.js .reveal-stagger:not(.in) > * { opacity: 0; transform: translateY(16px); 
   pointer-events: none;
 }
 
+/* ═══ High-craft interactions ═════════════════════════════════════════
+   Shared by the AU and NZ sites. Pointer-driven pieces (magnetic buttons,
+   velocity tilt) are driven by InteractiveLayer; the rest are CSS + small
+   client components in components/craft.tsx. */
+
+/* Spring-ish overshoot used for thumbs, pills and menus. */
+:root { --ease-spring: cubic-bezier(.34, 1.56, .64, 1); }
+
+/* ── Press feedback on every button (uses `scale`, so it composes with the
+      magnetic `transform`) ── */
+.btn { transition-property: background, color, border-color, box-shadow, scale; }
+.btn:active { scale: 0.97; }
+
+/* ── Toggle squash ── */
+.toggle {
+  display: inline-flex; align-items: center; gap: 12px;
+  min-height: 44px; padding: 0; background: none; border: 0;
+  font-family: var(--font-sans); font-weight: 700; font-size: 0.72rem;
+  letter-spacing: 0.18em; text-transform: uppercase;
+  color: var(--color-ink-600);
+  -webkit-tap-highlight-color: transparent;
+}
+.toggle:focus-visible { outline: 2px solid var(--color-gold-500); outline-offset: 4px; border-radius: 2px; }
+.toggle-track {
+  position: relative; flex: none;
+  width: 46px; height: 26px; border-radius: 999px;
+  background: var(--color-ivory-200);
+  box-shadow: inset 0 0 0 1.5px var(--color-ivory-300);
+  transition: background 260ms var(--ease-out-soft), box-shadow 260ms var(--ease-out-soft);
+}
+.toggle-thumb {
+  position: absolute; top: 3px; left: 3px;
+  width: 20px; height: 20px; border-radius: 999px;
+  background: var(--color-ivory-50);
+  box-shadow: 0 1px 3px rgba(11,18,48,0.35);
+  transition: translate 380ms var(--ease-spring), width 180ms var(--ease-out-soft), left 180ms var(--ease-out-soft);
+}
+.toggle[aria-checked="true"] { color: var(--color-navy-900); }
+.toggle[aria-checked="true"] .toggle-track { background: var(--color-navy-900); box-shadow: inset 0 0 0 1.5px var(--color-navy-900); }
+.toggle[aria-checked="true"] .toggle-thumb { translate: 20px 0; background: var(--color-gold-300); }
+/* While pressed the thumb stretches toward where it is about to travel… */
+.toggle:active .toggle-thumb { width: 27px; }
+.toggle[aria-checked="true"]:active .toggle-thumb { left: -4px; }
+/* …and on release it squashes as it lands. Two identical keyframes so that
+   flipping the name restarts the animation in each direction. */
+.toggle[data-touched][aria-checked="true"]  .toggle-thumb { animation: toggleSquashA 420ms var(--ease-out-soft); }
+.toggle[data-touched][aria-checked="false"] .toggle-thumb { animation: toggleSquashB 420ms var(--ease-out-soft); }
+@keyframes toggleSquashA { 0% { scale: 1 1; } 35% { scale: 1.28 0.78; } 70% { scale: 0.94 1.06; } 100% { scale: 1 1; } }
+@keyframes toggleSquashB { 0% { scale: 1 1; } 35% { scale: 1.28 0.78; } 70% { scale: 0.94 1.06; } 100% { scale: 1 1; } }
+.on-dark .toggle, .toggle.on-dark { color: rgba(250,250,246,0.7); }
+
+/* ── Hold to confirm ── */
+.hold {
+  position: relative; overflow: hidden; isolation: isolate;
+  display: inline-flex; align-items: center; gap: 10px;
+  min-height: 44px; padding: 10px 16px;
+  background: transparent;
+  border: 1.5px solid var(--color-line);
+  border-radius: 2px;
+  font-family: var(--font-sans); font-weight: 700; font-size: 0.72rem;
+  letter-spacing: 0.16em; text-transform: uppercase;
+  color: var(--color-ink-600);
+  -webkit-user-select: none; user-select: none;
+  -webkit-touch-callout: none; touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: border-color 200ms var(--ease-out-soft), color 200ms var(--ease-out-soft), scale 200ms var(--ease-out-soft);
+}
+.hold:hover { border-color: var(--color-navy-300); color: var(--color-navy-900); }
+.hold:focus-visible { outline: 2px solid var(--color-gold-500); outline-offset: 3px; }
+.hold-fill {
+  position: absolute; inset: 0; z-index: -1;
+  background: var(--color-navy-900);
+  transform: scaleX(0); transform-origin: left;
+  transition: transform 220ms var(--ease-out-soft);   /* quick release */
+}
+.hold.is-holding { scale: 0.98; color: var(--color-ivory-50); border-color: var(--color-navy-900); }
+.hold.is-holding .hold-fill { transform: scaleX(1); transition: transform var(--hold-ms, 900ms) linear; }
+.hold.is-done { color: var(--color-navy-900); border-color: var(--color-gold-500); background: var(--color-gold-50); }
+.hold-ring { width: 14px; height: 14px; flex: none; }
+
+/* ── Button to progress ── */
+.btn-progress { position: relative; overflow: hidden; display: inline-grid; justify-items: center; }
+.btn-progress > .btn-label {
+  grid-area: 1 / 1; display: inline-flex; align-items: center; gap: 10px;
+  transition: opacity 240ms var(--ease-out-soft), translate 320ms var(--ease-out-expo);
+}
+.btn-progress > .btn-label[data-hidden="true"] { opacity: 0; translate: 0 10px; }
+.btn-progress > .btn-label.is-busy[data-hidden="true"] { translate: 0 -10px; }
+.btn-progress-bar {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 3px;
+  background: var(--color-gold-300);
+  transform: scaleX(0); transform-origin: left;
+}
+.btn-progress[data-pending="true"] {
+  background: var(--color-navy-900); border-color: var(--color-navy-900);
+  color: var(--color-ivory-50); cursor: progress; box-shadow: none;
+}
+.btn-progress[data-pending="true"] .btn-progress-bar { animation: btnProgress 9s cubic-bezier(.1,.7,.2,1) forwards; }
+@keyframes btnProgress { 0% { transform: scaleX(0); } 20% { transform: scaleX(.55); } 100% { transform: scaleX(.94); } }
+
+/* Success notice — the tick draws itself in as the form hands over. */
+.notice-in { animation: noticeIn 520ms var(--ease-out-expo) backwards; }
+@keyframes noticeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.tick-draw { stroke-dasharray: 26; stroke-dashoffset: 26; animation: tickDraw 520ms 260ms var(--ease-out-expo) forwards; }
+@keyframes tickDraw { to { stroke-dashoffset: 0; } }
+
+/* ── Tab pill glide ── */
+.pill-tabs { position: relative; display: flex; flex-wrap: wrap; gap: 4px; }
+.pill-tabs-indicator {
+  position: absolute; top: 0; left: 0; border-radius: 2px;
+  background: var(--color-navy-900);
+  pointer-events: none;
+  transition: transform 460ms var(--ease-spring), width 360ms var(--ease-out-expo), height 360ms var(--ease-out-expo), opacity 200ms;
+}
+.pill-tab {
+  position: relative; z-index: 1;
+  min-height: 44px; padding: 0 16px; background: none; border: 0; border-radius: 2px;
+  font-family: var(--font-sans); font-weight: 700; font-size: 0.72rem;
+  letter-spacing: 0.16em; text-transform: uppercase; white-space: nowrap;
+  color: var(--color-ink-600);
+  transition: color 260ms var(--ease-out-soft);
+  -webkit-tap-highlight-color: transparent;
+}
+.pill-tab:hover { color: var(--color-navy-900); }
+.pill-tab[aria-pressed="true"] { color: var(--color-ivory-50); }
+.pill-tab:focus-visible { outline: 2px solid var(--color-gold-500); outline-offset: 2px; }
+.pill-tab .count { margin-left: 8px; opacity: 0.6; font-weight: 400; letter-spacing: 0.06em; }
+
+/* ── Search expand ── */
+.search-expand {
+  position: relative; display: flex; align-items: center;
+  width: 44px; height: 44px; flex: none;
+  border: 1.5px solid var(--color-line); border-radius: 2px;
+  background: var(--color-ivory-50);
+  transition: width 420ms var(--ease-out-expo), border-color 220ms var(--ease-out-soft), box-shadow 220ms var(--ease-out-soft);
+}
+.search-expand.is-open { width: min(300px, 100%); border-color: var(--color-navy-700); }
+.search-expand:focus-within { box-shadow: 0 0 0 3px rgba(230,182,55,0.4); }
+.search-expand-btn {
+  flex: none; width: 41px; height: 41px; display: grid; place-items: center;
+  background: none; border: 0; color: var(--color-navy-700);
+}
+.search-expand-btn:focus-visible { outline: 2px solid var(--color-gold-500); outline-offset: -4px; }
+.search-expand-btn svg { width: 17px; height: 17px; transition: rotate 420ms var(--ease-out-expo); }
+.search-expand.is-open .search-expand-btn svg { rotate: 90deg; }
+.search-expand input {
+  flex: 1; min-width: 0; height: 100%; padding: 0 8px 0 0;
+  border: 0; outline: 0; background: transparent;
+  font-family: var(--font-sans); font-size: 0.95rem; color: var(--color-ink-900);
+  opacity: 0; transition: opacity 200ms var(--ease-out-soft);
+}
+.search-expand input::placeholder { color: var(--color-ink-500); }
+.search-expand input::-webkit-search-cancel-button { -webkit-appearance: none; }
+.search-expand.is-open input { opacity: 1; transition-delay: 140ms; }
+.search-expand-clear {
+  flex: none; width: 36px; height: 41px; display: grid; place-items: center;
+  background: none; border: 0; color: var(--color-ink-500);
+}
+.search-expand-clear:hover { color: var(--color-navy-900); }
+.search-expand-clear:focus-visible { outline: 2px solid var(--color-gold-500); outline-offset: -4px; }
+
+/* Cards entering after a filter change. */
+/* `backwards`, not `both`: a finished animation must not pin `transform`,
+   or it would block the velocity tilt on the same card. */
+.card-in { animation: cardIn 460ms var(--ease-out-expo) backwards; }
+@keyframes cardIn { from { opacity: 0; transform: translateY(12px) scale(0.985); } to { opacity: 1; transform: none; } }
+
+/* ── Skeleton handoff ── */
+.skeleton {
+  background:
+    linear-gradient(100deg, transparent 30%, rgba(255,255,255,0.10) 50%, transparent 70%) 0 0 / 220% 100%,
+    var(--skeleton-base, var(--color-navy-800));
+  animation: skeletonSweep 1.6s linear infinite;
+}
+.skeleton.on-light {
+  --skeleton-base: var(--color-ivory-200);
+  background:
+    linear-gradient(100deg, transparent 30%, rgba(255,255,255,0.75) 50%, transparent 70%) 0 0 / 220% 100%,
+    var(--skeleton-base);
+}
+@keyframes skeletonSweep { from { background-position: 120% 0, 0 0; } to { background-position: -100% 0, 0 0; } }
+/* Image covers: the skeleton sits under the photo and fades as the photo
+   settles in — one continuous handoff instead of a pop. */
+.cover-skeleton { position: absolute; inset: 0; transition: opacity 600ms var(--ease-out-soft); }
+.cover-skeleton[data-state="loaded"] { opacity: 0; animation: none; }
+.cover-img { transition: opacity 600ms var(--ease-out-soft), filter 900ms var(--ease-out-soft), transform 1500ms var(--ease-out-expo); }
+.cover-img[data-state="loading"] { opacity: 0; filter: blur(12px); }
+
+/* ── Origin-aware menus ── */
+.menu-origin {
+  transform-origin: var(--origin-x, 50%) 0;
+  transition: opacity 180ms var(--ease-out-soft), transform 260ms var(--ease-out-soft);
+}
+.menu-origin[data-open="false"] { opacity: 0; transform: scale(0.92) translateY(-4px); }
+.menu-origin[data-open="true"]  { opacity: 1; transform: none; transition: opacity 200ms var(--ease-out-soft), transform 420ms var(--ease-spring); }
+.menu-origin li { transition: opacity 260ms var(--ease-out-soft), translate 360ms var(--ease-out-expo); }
+.menu-origin[data-open="false"] li { opacity: 0; translate: 0 -6px; }
+.menu-origin[data-open="true"] li:nth-child(1) { transition-delay: 40ms; }
+.menu-origin[data-open="true"] li:nth-child(2) { transition-delay: 70ms; }
+.menu-origin[data-open="true"] li:nth-child(3) { transition-delay: 100ms; }
+.menu-origin[data-open="true"] li:nth-child(4) { transition-delay: 130ms; }
+.menu-origin[data-open="true"] li:nth-child(5) { transition-delay: 160ms; }
+.menu-origin[data-open="true"] li:nth-child(n+6) { transition-delay: 190ms; }
+/* Mobile sheet opens as a circle growing out of the menu button. */
+.sheet-origin {
+  clip-path: circle(0px at var(--ox, 100%) var(--oy, 0px));
+  transition: clip-path 380ms var(--ease-out-soft);
+}
+.sheet-origin[data-open="true"] {
+  clip-path: circle(var(--or, 150vmax) at var(--ox, 100%) var(--oy, 0px));
+  transition: clip-path 620ms var(--ease-out-expo);
+}
+
+/* ── Velocity tilt: `.tilt` cards get an inline transform from
+      InteractiveLayer, proportional to how fast the cursor crosses them. ── */
+
 /* ─── Reduced-motion overrides ──────────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
   .marquee-track { animation: none; }
@@ -438,4 +654,8 @@ html.js .reveal-stagger:not(.in) > * { opacity: 0; transform: translateY(16px); 
   .parallax { transform: none !important; }
   /* Doodles stay as static, non-interactive decoration when motion is reduced. */
   .doodle { pointer-events: none; cursor: default; opacity: 0.32 !important; }
+  /* The hold-to-confirm fill is progress feedback, not decoration — keep it. */
+  .hold.is-holding .hold-fill { transition-duration: var(--hold-ms, 900ms) !important; }
+  .skeleton { animation: none; }
+  .cover-img[data-state="loading"] { filter: none; }
 }

@@ -4,6 +4,7 @@ import { useActionState, useEffect, useRef, useState } from "react";
 import { useFormStatus } from "react-dom";
 import { track } from "@vercel/analytics";
 import { ArrowRight } from "@/components/icons";
+import { HoldToConfirm } from "@/components/craft";
 import { SITE } from "@/lib/seo";
 import { ENQUIRY, isServiceValue, type Option, type OptionGroup } from "@/lib/enquiry";
 import { submitContact, type ContactState } from "@/app/actions/contact";
@@ -23,6 +24,17 @@ export function ContactSection() {
   const [state, formAction] = useActionState(submitContact, INITIAL);
   const alertRef = useRef<HTMLDivElement>(null);
   const [service, setService] = useState("");
+  const formRef = useRef<HTMLFormElement>(null);
+  // True once the visitor has typed something — reveals "Hold to clear".
+  const [dirty, setDirty] = useState(false);
+
+  const clearForm = () => {
+    formRef.current?.reset();
+    setService("");
+    // Leave the button up briefly so its "Cleared" confirmation is seen.
+    setTimeout(() => setDirty(false), 1200);
+    document.getElementById("field-name")?.focus();
+  };
 
   // Pre-select the service from ?service=… (links from service pages).
   // Read on mount rather than with useSearchParams so the page stays static
@@ -112,7 +124,7 @@ export function ContactSection() {
             {state.status === "ok" ? (
               <SuccessNotice message={state.message} />
             ) : (
-              <form action={formAction} className="space-y-5" noValidate>
+              <form ref={formRef} action={formAction} onInput={() => setDirty(true)} className="space-y-5" noValidate>
                 {/* Honeypot — hidden from sighted users + screen readers */}
                 <input
                   type="text"
@@ -158,7 +170,19 @@ export function ContactSection() {
                   </div>
                 )}
 
-                <SubmitButton />
+                <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
+                  <SubmitButton />
+                  {/* Clearing a long form is easy to do by accident, so it
+                      takes a deliberate hold rather than a single click. */}
+                  {dirty && (
+                    <HoldToConfirm
+                      label="Hold to clear form"
+                      doneLabel="Cleared"
+                      onConfirm={clearForm}
+                      className="notice-in"
+                    />
+                  )}
+                </div>
 
                 <p className="text-[0.78rem] text-[var(--color-ink-600)] font-sans m-0">
                   Your message is sent directly to our team — replies come from a real person, not an autoresponder.
@@ -185,9 +209,15 @@ function SuccessNotice({ message }: { message?: string }) {
       role="status"
       aria-live="polite"
       tabIndex={-1}
-      className="border border-[var(--color-gold-300)] bg-[var(--color-gold-50)] p-7 focus:outline-none focus-visible:outline-2 focus-visible:outline-[var(--color-gold-500)] focus-visible:outline-offset-2"
+      className="notice-in border border-[var(--color-gold-300)] bg-[var(--color-gold-50)] p-7 focus:outline-none focus-visible:outline-2 focus-visible:outline-[var(--color-gold-500)] focus-visible:outline-offset-2"
     >
-      <div className="eyebrow no-rule mb-2">Message sent</div>
+      <div className="eyebrow no-rule mb-2">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden className="w-5 h-5 text-[var(--color-gold-600)]">
+          <path d="M12 2 L21 7 V17 L12 22 L3 17 V7 Z" stroke="currentColor" strokeWidth="1.4" />
+          <path className="tick-draw" d="M7.5 12.5 L10.8 15.6 L16.5 9" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+        Message sent
+      </div>
       <p className="font-sans text-[var(--color-navy-900)] m-0 text-[1.05rem] leading-[1.6]">
         {message}
       </p>
@@ -343,16 +373,28 @@ function Select({
 
 /* ─── Submit ─────────────────────────────────────────────────────────── */
 
+/* Button to progress: while the enquiry is sending, the button itself turns
+   into the progress indicator — the label slides over to "Sending" and a
+   gold bar fills along its base — so there is no separate spinner and the
+   button keeps its width. */
 function SubmitButton() {
   const { pending } = useFormStatus();
   return (
     <button
       type="submit"
       disabled={pending}
-      className="btn btn-primary magnetic disabled:opacity-60 disabled:cursor-wait"
+      aria-busy={pending}
+      data-pending={pending}
+      className="btn btn-primary btn-progress magnetic"
     >
-      {pending ? "Sending…" : "Send message"}
-      {!pending && <ArrowRight className="arrow" />}
+      <span className="btn-label" data-hidden={pending} aria-hidden={pending}>
+        Send message
+        <ArrowRight className="arrow" />
+      </span>
+      <span className="btn-label is-busy" data-hidden={!pending} aria-hidden={!pending}>
+        Sending…
+      </span>
+      <span className="btn-progress-bar" aria-hidden />
     </button>
   );
 }

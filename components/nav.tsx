@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { LOGO, NAV, SITE } from "@/lib/seo";
 import { ArrowRight, MenuIcon, XIcon, ChevronDownIcon } from "@/components/icons";
 
@@ -41,6 +41,14 @@ export function Nav() {
   const [scrolled, setScrolled] = useState(false);
   const isActive = useIsActive();
   const menuButtonRef = useRef<HTMLButtonElement>(null);
+  // Where the mobile sheet grows from: the centre of the menu button.
+  const [sheetOrigin, setSheetOrigin] = useState<{ x: number; y: number } | null>(null);
+
+  const toggleSheet = () => {
+    const r = menuButtonRef.current?.getBoundingClientRect();
+    if (r) setSheetOrigin({ x: r.left + r.width / 2, y: r.top + r.height / 2 });
+    setOpen((v) => !v);
+  };
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 16);
@@ -131,7 +139,7 @@ export function Nav() {
               type="button"
               aria-label={open ? "Close menu" : "Open menu"}
               aria-expanded={open}
-              onClick={() => setOpen((v) => !v)}
+              onClick={toggleSheet}
               className="xl:hidden inline-flex h-11 w-11 items-center justify-center border border-[var(--color-line)] text-[var(--color-navy-900)]"
             >
               {open ? <XIcon className="h-5 w-5" /> : <MenuIcon className="h-5 w-5" />}
@@ -181,12 +189,15 @@ export function Nav() {
         Must live OUTSIDE the sticky header: its backdrop-filter creates
         a containing block for position:fixed, which would size the
         sheet to the header box instead of the viewport. */}
-    <MobileSheet open={open} onClose={() => setOpen(false)} returnFocusRef={menuButtonRef} isActive={isActive} />
+    <MobileSheet open={open} onClose={() => setOpen(false)} returnFocusRef={menuButtonRef} isActive={isActive} origin={sheetOrigin} />
     </>
   );
 }
 
 /* ── Dropdown disclosure (desktop) ───────────────────────────────
+   Origin-aware: the panel grows out of its trigger (transform-origin is
+   the trigger's centre) and is nudged sideways if it would run off the
+   viewport, while still unfolding from the trigger.
    Opens on hover, click, or keyboard focus. Closes on mouse-leave,
    Escape, or when focus leaves the group. Uses a plain list of links
    under an aria-expanded trigger (not the ARIA menu pattern) so the
@@ -209,6 +220,23 @@ function NavMenu({
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const panelId = useId();
   const active = items.some((i) => isActive(i.href));
+  const panelRef = useRef<HTMLDivElement>(null);
+  const [place, setPlace] = useState({ shift: 0, originX: "50%" });
+
+  useLayoutEffect(() => {
+    if (!open) return;
+    const trigger = triggerRef.current;
+    const panel = panelRef.current;
+    if (!trigger || !panel) return;
+    const t = trigger.getBoundingClientRect();
+    const width = panel.offsetWidth;
+    const centre = t.left + t.width / 2;
+    const margin = 12;
+    const left = centre - width / 2;
+    const max = document.documentElement.clientWidth - margin - width;
+    const shift = Math.min(Math.max(left, margin), Math.max(max, margin)) - left;
+    setPlace({ shift, originX: `${(width / 2 - shift).toFixed(1)}px` });
+  }, [open]);
 
   const cancelClose = () => {
     if (closeTimer.current) { clearTimeout(closeTimer.current); closeTimer.current = null; }
@@ -252,12 +280,15 @@ function NavMenu({
       <div
         id={panelId}
         inert={!open}
-        className={
-          "absolute left-1/2 top-full -translate-x-1/2 pt-3 transition-[opacity,transform] duration-300 " +
-          (open ? "opacity-100 translate-y-0 pointer-events-auto" : "opacity-0 -translate-y-1 pointer-events-none")
-        }
+        className={"absolute left-1/2 top-full pt-3 " + (open ? "pointer-events-auto" : "pointer-events-none")}
+        style={{ translate: `calc(-50% + ${place.shift}px) 0` }}
       >
-        <div className={(wide ? "min-w-[340px]" : "min-w-[280px]") + " bg-[var(--color-ivory-50)] border border-[var(--color-line)] shadow-[0_24px_48px_-20px_rgba(20,27,60,0.18)]"}>
+        <div
+          ref={panelRef}
+          data-open={open}
+          style={{ ["--origin-x" as string]: place.originX }}
+          className={"menu-origin " + (wide ? "min-w-[340px]" : "min-w-[280px]") + " bg-[var(--color-ivory-50)] border border-[var(--color-line)] shadow-[0_24px_48px_-20px_rgba(20,27,60,0.18)]"}
+        >
           <div className="h-[3px] bg-gradient-to-r from-[var(--color-gold-500)] to-[var(--color-gold-200)]" />
           <ul className="py-2">
             {items.map((item) => {
@@ -294,13 +325,32 @@ function MobileSheet({
   onClose,
   returnFocusRef,
   isActive,
+  origin,
 }: {
   open: boolean;
   onClose: () => void;
   returnFocusRef: React.RefObject<HTMLButtonElement | null>;
   isActive: (href: string) => boolean;
+  /** Viewport point the sheet opens from (the menu button's centre). */
+  origin: { x: number; y: number } | null;
 }) {
   const panelRef = useRef<HTMLDivElement>(null);
+  // Origin-aware reveal: a circle that grows from the menu button until it
+  // covers the sheet, and shrinks back into the button on close.
+  const [clip, setClip] = useState<React.CSSProperties>({});
+  useLayoutEffect(() => {
+    const panel = panelRef.current;
+    if (!origin || !panel) return;
+    const r = panel.getBoundingClientRect();
+    const ox = origin.x - r.left;
+    const oy = origin.y - r.top;
+    const radius = Math.hypot(Math.max(ox, r.width - ox), Math.max(oy, r.height - oy));
+    setClip({
+      ["--ox" as string]: `${ox.toFixed(1)}px`,
+      ["--oy" as string]: `${oy.toFixed(1)}px`,
+      ["--or" as string]: `${Math.ceil(radius) + 8}px`,
+    });
+  }, [origin]);
 
   // ESC to close, Tab focus-trap, focus-in on open, restore focus on close.
   useEffect(() => {
@@ -366,10 +416,9 @@ function MobileSheet({
         role="dialog"
         aria-modal="true"
         aria-label="Site menu"
-        className={
-          "absolute right-0 top-0 h-full w-[min(360px,86vw)] bg-[var(--color-ivory-50)] border-l border-[var(--color-line)] shadow-2xl transition-transform duration-400 ease-[var(--ease-out-expo)] " +
-          (open ? "translate-x-0" : "translate-x-full")
-        }
+        data-open={open}
+        style={clip}
+        className="sheet-origin absolute right-0 top-0 h-full w-[min(360px,86vw)] bg-[var(--color-ivory-50)] border-l border-[var(--color-line)] shadow-2xl"
       >
         <div className="h-full flex flex-col">
           <div className="px-6 py-5 border-b border-[var(--color-line)] flex items-center justify-between">
